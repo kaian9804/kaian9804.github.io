@@ -26,7 +26,8 @@
                 <div class="nav-dropdown-menu">
                     <a href="cpttm-notion/index.html">Notion Office Efficiency</a>
                     <a href="basic_python/index.html">Basic Python</a>
-                    <a href="fsig/index.html">FSIG</a>
+                    <a href="sketchup/index.html">SketchUp</a>
+                    <a href="unity/index.html">Unity</a>
                 </div>
             </div>
             
@@ -317,19 +318,17 @@
     </div>
 
     <script>
-        // 1. 取得漢堡按鈕、導覽列與 Courses 下拉選單元素
+        // 1. 漢堡選單與 Courses 下拉選單互動
         const hamburger = document.getElementById('hamburger');
         const navLinks = document.getElementById('navLinks');
         const coursesDropdown = document.getElementById('coursesDropdown');
         const coursesToggle = coursesDropdown ? coursesDropdown.querySelector('.nav-dropdown-toggle') : null;
 
-        // 2. 點擊漢堡按鈕：切換整個手機版選單開合
         hamburger.addEventListener('click', function() {
             this.classList.toggle('active');
             navLinks.classList.toggle('open');
         });
 
-        // 3. 手機版點擊「Courses ▾」時：只展開/收合子選單，不直接跳轉頁面
         if (coursesToggle && coursesDropdown) {
             coursesToggle.addEventListener('click', function(e) {
                 if (window.innerWidth <= 700) {
@@ -339,18 +338,78 @@
             });
         }
 
-        // 4. 點擊導覽列連結時自動關閉手機版選單（排除 Courses ▾ 切換按鈕本身）
         document.querySelectorAll('.nav-links-left a').forEach(link => {
             link.addEventListener('click', function() {
                 if (this.classList.contains('nav-dropdown-toggle') && window.innerWidth <= 700) {
-                    return; // 手機版點 Courses ▾ 時保持選單開啟，讓使用者看到子項目
+                    return;
                 }
                 hamburger.classList.remove('active');
                 navLinks.classList.remove('open');
             });
         });
+
+        // 2. 自動將每筆出版品的 data-id（J7~J1、C6~C1、P1）填入 .pub-id-col，並啟用分類篩選
+        (function() {
+            const entries = Array.from(document.querySelectorAll('.pub-entry'));
+            const yearGroups = Array.from(document.querySelectorAll('.year-group'));
+            const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+            const resultCount = document.getElementById('result-count');
+
+            // 填入 J / C / P 編號徽章文字
+            entries.forEach(entry => {
+                const idCol = entry.querySelector('.pub-id-col');
+                const pubId = entry.getAttribute('data-id') || '';
+                if (idCol && !idCol.textContent.trim()) {
+                    idCol.textContent = pubId;
+                }
+            });
+
+            function isFirstAuthor(entry) {
+                const authorsEl = entry.querySelector('.pub-authors');
+                if (!authorsEl) return false;
+                const authorsText = authorsEl.textContent.trim();
+                const firstAuthor = authorsText.split(/[,，、]/)[0].trim();
+                return firstAuthor === 'KI Chan' || firstAuthor === '陳嘉欣';
+            }
+
+            function applyFilter(filter) {
+                let visibleCount = 0;
+
+                entries.forEach(entry => {
+                    const type = entry.getAttribute('data-type');
+                    let show = false;
+                    if (filter === 'all') {
+                        show = true;
+                    } else if (filter === 'firstauthor') {
+                        show = isFirstAuthor(entry);
+                    } else {
+                        show = (type === filter);
+                    }
+
+                    entry.classList.toggle('hidden', !show);
+                    if (show) visibleCount++;
+                });
+
+                yearGroups.forEach(group => {
+                    const hasVisible = group.querySelector('.pub-entry:not(.hidden)') !== null;
+                    group.style.display = hasVisible ? '' : 'none';
+                });
+
+                if (resultCount) {
+                    resultCount.textContent = `Showing ${visibleCount} of ${entries.length}`;
+                }
+            }
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    applyFilter(this.getAttribute('data-filter') || 'all');
+                });
+            });
+
+            applyFilter('all');
+        })();
     </script>
-</body>
-</html>
 </body>
 </html>
