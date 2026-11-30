@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FSIG</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="#top">FSIG</a>
+            <a href="#course-materials">課程內容</a>
+        </div>
+    </nav>
+
+    <div class="container" id="top">
+        <!-- 課程簡介 -->
+        <section>
+            <h2 class="section-title">🗂️ Flight Simulator Interest Group</h2>
+            <div class="course-meta-pills">
+                <span class="course-pill">✅ SketchUp</span>
+                <span class="course-pill">✅ Unity</span>
+                <span class="course-pill">✅ Game Design</span>
+            </div>
+            <p class="course-overview-desc">
+                大學Flight Simulator Interest Group是一套共六節的實作導向興趣小組，帶領學員從零開始接觸3D 建模與遊戲開發，最終打造屬於自己的第一人稱視角3D遊戲與飛行模擬器場景。課程前半段由SketchUp基礎建模與材質貼圖切入，並示範將模型匯入Unity3D；後半段則聚焦於Unity3D的C#程式互動與遊戲功能實作，涵蓋角色移動與視角控制、場景切換、碰撞與計時、世界空間血條、射擊機制、即時小地圖以及專案匯出，並搭配兩次階段性作業讓學員完整演練從設計到成品的流程。（註：興趣小組於2017及2018年開設，內容未有更新至最新版本）
+            </p>
+        </section>
+
+        <!-- 課程內容 -->
+        <section id="course-materials">
+            <h2 class="section-title">📚 課程內容</h2>
+            <ul class="handson-list">
+                <li>
+                    <div class="handson-info">
+                        <span class="handson-badge material-badge">Chapter 1</span>
+                        <span class="handson-title">課程總覽與 SketchUp 3D 基礎建模</span>
+                        <span class="handson-desc">說明課程目標與所用軟體，並講解座標與單位設定。透過三個建模練習掌握基礎工具與Follow Me、Move 陣列複製等操作。</span>
+                    </div>
+                    <div class="ex-btn-group">
+                        <a href="./materials/FSIG-1.pdf" target="_blank" rel="noopener noreferrer" class="handson-btn">PDF課件 ↓</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="handson-info">
+                        <span class="handson-badge material-badge">Chapter 2</span>
+                        <span class="handson-title">SketchUp材質貼圖與Unity3D基礎入門</span>
+                        <span class="handson-desc">學習 SketchUp 填色、調整貼圖及投影校徽貼圖，並介紹 Assignment 1 要求。接著認識 Unity3D 介面與 3D 物件，並撰寫基礎 C# 腳本控制移動與除錯。</span>
+                    </div>
+                    <div class="ex-btn-group">
+                        <a href="./materials/FSIG-2.pdf" target="_blank" rel="noopener noreferrer" class="handson-btn">PDF課件 ↓</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="handson-info">
+                        <span class="handson-badge material-badge">Chapter 3</span>
+                        <span class="handson-title">Unity3D進階物件運動與數學函式</span>
+                        <span class="handson-desc">學習以C#控制物件自轉、公轉及Vector3.Lerp平滑移動。同時介紹Mathf.Clamp數值限制與滑鼠軸向輸入以調整視角。</span>
+                    </div>
+                    <div class="ex-btn-group">
+                        <a href="./materials/FSIG-3.pdf" target="_blank" rel="noopener noreferrer" class="handson-btn">PDF課件 ↓</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="handson-info">
+                        <span class="handson-badge material-badge">Chapter 4</span>
+                        <span class="handson-title">第一人稱視角、UI互動、碰撞偵測與模型匯入</span>
+                        <span class="handson-desc">實作第一人稱視角控制、UI按鈕切換場景、碰撞偵測與計時器。最後示範將SketchUp模型匯出為.obj並匯入Unity產生碰撞體。</span>
+                    </div>
+                    <div class="ex-btn-group">
+                        <a href="./materials/FSIG-4.pdf" target="_blank" rel="noopener noreferrer" class="handson-btn">PDF課件 ↓</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="handson-info">
+                        <span class="handson-badge material-badge">Chapter 5</span>
+                        <span class="handson-title">遊戲血條（HP Bar）設計與世界空間UI</span>
+                        <span class="handson-desc">介紹橫向遮罩血條與圓形/垂直填充血條的製作與扣血邏輯。並將血條設為世界空間，搭配面向攝影機腳本跟隨角色。</span>
+                    </div>
+                    <div class="ex-btn-group">
+                        <a href="./materials/FSIG-5.pdf" target="_blank" rel="noopener noreferrer" class="handson-btn">PDF課件 ↓</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="handson-info">
+                        <span class="handson-badge material-badge">Chapter 6</span>
+                        <span class="handson-title">射擊系統、小地圖（Minimap）製作與專案匯出</span>
+                        <span class="handson-desc">實作子彈生成、移動與碰撞/逾時銷毀機制，並利用正交攝影機與Render Texture製作小地圖。最後說明匯出執行檔步驟。</span>
+                    </div>
+                    <div class="ex-btn-group">
+                        <a href="./materials/ch6_codes.ipynb" download="ch6_codes.ipynb" class="handson-btn">代碼 ↓</a>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · 2026 Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="#top" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        const navbar = document.querySelector('.navbar');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+
+                const href = this.getAttribute('href');
+                if (href && href.startsWith('#')) {
+                    const target = document.querySelector(href);
+                    if (target) {
+                        e.preventDefault();
+                        const navHeight = navbar ? navbar.offsetHeight : 0;
+                        const targetY = target.getBoundingClientRect().top + window.scrollY - navHeight - 16;
+                        window.scrollTo({ top: Math.max(0, targetY), behavior: 'auto' });
+                        history.replaceState(null, '', href);
+                    }
+                }
+            });
+        });
+
+        window.addEventListener('load', function() {
+            if (window.location.hash) {
+                const target = document.querySelector(window.location.hash);
+                if (target) {
+                    const navHeight = navbar ? navbar.offsetHeight : 0;
+                    const targetY = target.getBoundingClientRect().top + window.scrollY - navHeight - 16;
+                    window.scrollTo({ top: Math.max(0, targetY), behavior: 'auto' });
+                }
+            }
+        });
+
+        // 針對 .ipynb 強制以 application/octet-stream 觸發下載，避免瀏覽器直接把 JSON 文本渲染在網頁上
+        (function() {
+            const ipynbLinks = document.querySelectorAll('a[href$=".ipynb"]');
+            ipynbLinks.forEach(link => {
+                link.addEventListener('click', async function(e) {
+                    const url = this.getAttribute('href');
+                    const filename = this.getAttribute('download') || url.split('/').pop();
+                    if (!url || window.location.protocol === 'file:') return;
+
+                    e.preventDefault();
+                    try {
+                        const response = await fetch(url);
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        const textData = await response.text();
+                        const octetBlob = new Blob([textData], { type: 'application/octet-stream' });
+                        const blobUrl = URL.createObjectURL(octetBlob);
+                        const tempLink = document.createElement('a');
+                        tempLink.href = blobUrl;
+                        tempLink.download = filename;
+                        document.body.appendChild(tempLink);
+                        tempLink.click();
+                        tempLink.remove();
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+                    } catch (err) {
+                        window.location.href = url;
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
