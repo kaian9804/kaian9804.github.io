@@ -1,0 +1,648 @@
+/* ============================================================
+   ===== COURSES & EXERCISES 共用樣式 (放置於網站 root 目錄) =====
+   ============================================================ */
+
+/* ===== Nav Dropdown (Courses) ===== */
+.nav-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid #eaeef3;
+    border-top: 3px solid #CDE9D6;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    padding: 0.45rem;
+    z-index: 1002;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.35rem;
+}
+
+.nav-dropdown-menu::before {
+    content: "";
+    position: absolute;
+    top: -0.5rem;
+    left: 0;
+    width: 100%;
+    height: 0.5rem;
+}
+
+.nav-dropdown-menu a {
+    display: block;
+    width: 100%;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #000000;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-dropdown-menu a:hover {
+    background: #D2E4FD;
+}
+
+.nav-dropdown-menu a.active-sub {
+    background: #CDE9D6;
+    font-weight: 600;
+}
+
+@media (hover: hover) and (min-width: 701px) {
+    .nav-dropdown:hover .nav-dropdown-menu {
+        display: flex;
+    }
+}
+
+@media (max-width: 700px) {
+    .nav-dropdown {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nav-dropdown-menu {
+        position: static;
+        display: none;
+        box-shadow: none;
+        border: none;
+        border-left: 3px solid #CDE9D6;
+        border-radius: 0;
+        margin-top: 0.2rem;
+        margin-left: 0.8rem;
+        padding: 0.2rem 0 0.2rem 0.6rem;
+        min-width: 0;
+    }
+
+    .nav-dropdown.open .nav-dropdown-menu,
+    .nav-dropdown:hover .nav-dropdown-menu {
+        display: flex;
+    }
+}
+
+/* ===== 課程總覽網格 (courses.html) ===== */
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.course-card {
+    background: #fafbfc;
+    border: 2px solid #CDE9D6;
+    border-top: 5px solid #CDE9D6;
+    border-radius: 20px;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: #000000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: 0.25s;
+}
+
+.course-card:nth-child(4n+1) {
+    border-color: #CDE9D6;
+    border-top: 5px solid #CDE9D6;
+}
+.course-card:nth-child(4n+1) h3 {
+    border-bottom-color: #CDE9D6;
+}
+.course-card:nth-child(4n+1):hover {
+    box-shadow: 0 8px 24px rgba(205, 233, 214, 0.75);
+}
+
+.course-card:nth-child(4n+2) {
+    border-color: #D2E4FD;
+    border-top: 5px solid #D2E4FD;
+}
+.course-card:nth-child(4n+2) h3 {
+    border-bottom-color: #D2E4FD;
+}
+.course-card:nth-child(4n+2):hover {
+    box-shadow: 0 8px 24px rgba(210, 228, 253, 0.8);
+}
+
+.course-card:nth-child(4n+3) {
+    border-color: #FFF1CB;
+    border-top: 5px solid #FFF1CB;
+}
+.course-card:nth-child(4n+3) h3 {
+    border-bottom-color: #FFF1CB;
+}
+.course-card:nth-child(4n+3):hover {
+    box-shadow: 0 8px 24px rgba(255, 241, 203, 0.85);
+}
+
+.course-card:nth-child(4n+4) {
+    border-color: #F8D3CF;
+    border-top: 5px solid #F8D3CF;
+}
+.course-card:nth-child(4n+4) h3 {
+    border-bottom-color: #F8D3CF;
+}
+.course-card:nth-child(4n+4):hover {
+    box-shadow: 0 8px 24px rgba(248, 211, 207, 0.8);
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+    background: #ffffff;
+}
+
+.course-card h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.25rem;
+    display: inline-block;
+    border-bottom: 4px solid #CDE9D6;
+}
+
+.course-card p {
+    font-size: 0.95rem;
+    color: #555555;
+    margin-bottom: 1.2rem;
+    flex: 1;
+}
+
+.course-card .course-link-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #000000;
+    text-align: right;
+    display: block;
+}
+
+/* ===== 單一課程詳情頁 (course_*.html / cpttm-notion/index.html) ===== */
+.course-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.course-pill {
+    background: #f0f2f5;
+    padding: 0.3rem 0.95rem;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #000000;
+}
+
+.course-overview-desc {
+    width: 100%;
+    max-width: 100%;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #000000;
+    margin: 0;
+}
+
+.syllabus-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.syllabus-list li {
+    background: #fafbfc;
+    border: 1px solid #e2eaf0;
+    border-radius: 16px;
+    padding: 0.9rem 1.3rem;
+    margin-bottom: 0.7rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    transition: 0.15s;
+}
+
+.syllabus-list li:hover {
+    background: #f6f9fe;
+    border-color: #D2E4FD;
+}
+
+.syllabus-module {
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: #F8D3CF;
+    color: #000000;
+    padding: 0.1rem 0.7rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.syllabus-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #000000;
+}
+
+.syllabus-desc {
+    width: 100%;
+    font-size: 0.92rem;
+    color: #555555;
+    margin-top: 0.2rem;
+}
+
+/* ===== Materials & Hands-on 列表與按鈕 ===== */
+.handson-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.handson-list li {
+    background: #fafbfc;
+    border: 1px solid #e2eaf0;
+    border-radius: 16px;
+    padding: 0.9rem 1.3rem;
+    margin-bottom: 0.7rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.2rem;
+    transition: 0.15s;
+}
+
+.handson-list li:hover {
+    background: #f6f9fe;
+    border-color: #D2E4FD;
+}
+
+.handson-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.9rem;
+    flex: 1 1 260px;
+}
+
+.handson-badge {
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: #FFF1CB;
+    color: #000000;
+    padding: 0.12rem 0.7rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.handson-badge.material-badge {
+    background: #D2E4FD;
+}
+
+.handson-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #000000;
+}
+
+.handson-desc {
+    width: 100%;
+    font-size: 0.9rem;
+    color: #555555;
+    margin-top: 0.15rem;
+}
+
+.handson-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    background: #CDE9D6;
+    color: #000000;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.35rem 1rem;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.handson-btn:hover {
+    background: #D2E4FD;
+    transform: translateY(-2px);
+}
+
+/* ===== 下載提示彈窗 (Modal) ===== */
+.download-notice-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.download-notice-overlay.open {
+    display: flex;
+}
+
+.download-notice-box {
+    background: #ffffff;
+    border: 2px solid #D2E4FD;
+    border-top: 6px solid #CDE9D6;
+    border-radius: 20px;
+    padding: 1.6rem 1.8rem;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    text-align: center;
+    color: #000000;
+}
+
+.download-notice-box h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+}
+
+.download-notice-box p {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    margin-bottom: 1.2rem;
+    color: #222222;
+}
+
+/* ===== 練習詳情頁 (cpttm-notion/*.html 自由排版文字區) ===== */
+.ex-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.ex-header-bar .section-title {
+    margin-bottom: 0;
+}
+
+.ex-prose {
+    width: 100%;
+    max-width: 100%;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #000000;
+}
+
+.ex-prose p {
+    margin-bottom: 0.85rem;
+}
+
+.ex-prose p:last-child {
+    margin-bottom: 0;
+}
+
+.ex-prose h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #000000;
+    margin: 1.2rem 0 0.5rem;
+    padding-left: 0.7rem;
+    border-left: 5px solid #F8D3CF;
+}
+
+.ex-prose h3:first-child {
+    margin-top: 0;
+}
+
+.ex-prose ul,
+.ex-prose ol {
+    padding-left: 1.5rem;
+    margin-bottom: 0.9rem;
+}
+
+.ex-prose li {
+    margin-bottom: 0.45rem;
+    line-height: 1.7;
+}
+
+.ex-prose li:last-child {
+    margin-bottom: 0;
+}
+
+.ex-code {
+    background: #f0f2f5;
+    padding: 0.12rem 0.45rem;
+    border-radius: 6px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.9rem;
+    color: #000000;
+    font-weight: 600;
+}
+
+/* 範例內容表格 */
+.ex-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 0.4rem;
+}
+
+.ex-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 2px solid #8faec9;
+    font-size: 0.96rem;
+}
+
+.ex-table th {
+    background: #D2E4FD;
+    color: #000000;
+    font-weight: 700;
+    text-align: left;
+    padding: 0.85rem 1.1rem;
+    border: 2px solid #8faec9;
+    white-space: nowrap;
+}
+
+.ex-table td {
+    padding: 0.85rem 1.1rem;
+    border: 2px solid #8faec9;
+    vertical-align: top;
+    color: #000000;
+}
+
+.ex-table tr:hover td {
+    background: #fafbfc;
+}
+
+/* 底部小提醒提示框（淺黃色背景、無紅色左邊線） */
+.ex-tip-box {
+    background: #FFF1CB;
+    border: none;
+    border-radius: 20px;
+    padding: 1.3rem 1.6rem;
+    margin-bottom: 2rem;
+    color: #000000;
+}
+
+.ex-tip-box h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.ex-tip-box p {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    margin: 0;
+}
+
+/* ===== 第四部分：思考題獨立卡片框格與摺疊答案 ===== */
+.ex-q-card {
+    background: #fafbfc;
+    border: 1px solid #d0d7de;
+    border-radius: 16px;
+    padding: 1.1rem 1.35rem;
+    margin-bottom: 0.95rem;
+    transition: 0.15s;
+}
+
+.ex-q-card:last-child {
+    margin-bottom: 0;
+}
+
+.ex-q-card:hover {
+    background: #f6f9fe;
+    border-color: #b8c0c8;
+}
+
+.ex-q-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-bottom: 0.7rem;
+}
+
+.ex-q-num {
+    display: inline-block;
+    background: #F8D3CF;
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.ex-q-text {
+    margin: 0 !important;
+    font-weight: 500;
+    line-height: 1.65;
+    color: #000000;
+}
+
+.ex-ans-details {
+    margin-top: 0.25rem;
+}
+
+.ex-ans-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    list-style: none;
+    background: #f0f2f5;
+    border: 1.5px solid #d0d7de;
+    color: #000000;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.3rem 0.95rem;
+    border-radius: 30px;
+    transition: 0.2s;
+    user-select: none;
+}
+
+.ex-ans-summary::-webkit-details-marker {
+    display: none;
+}
+
+.ex-ans-summary:hover,
+.ex-ans-details[open] .ex-ans-summary {
+    background: #e2e6ec;
+    border-color: #b8c0c8;
+}
+
+.ex-ans-body {
+    margin-top: 0.65rem;
+    background: #ffffff;
+    border: 1px solid #e2eaf0;
+    border-left: 5px solid #F8D3CF;
+    border-radius: 12px;
+    padding: 0.8rem 1.05rem;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: #222222;
+}
+
+/* ===== 長篇練習文本與 AI 提示詞框格 (ex4-1 等) ===== */
+.ex-transcript-box {
+    background: #ffffff;
+    border: 2px solid #8faec9;
+    border-radius: 14px;
+    padding: 1.1rem 1.35rem;
+    margin-top: 0.45rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #000000;
+    user-select: all;
+}
+
+.ex-prompt-quote {
+    background: #fafbfc;
+    border: 1px dashed #b8c7d9;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    margin: 0.45rem 0 0.75rem;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: #000000;
+}
+
+/* 錨點跳轉預留導覽列高度 */
+section[id] {
+    scroll-margin-top: 84px;
+}
+
+/* ===== 多下載按鈕群組 (Python 課程內容等) ===== */
+.ex-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+}
+
+/* ===== 實用連結數字徽章（黃底）與前往箭頭按鈕（綠底） ===== */
+.handson-badge.link-badge {
+    background: #FFF1CB;
+}
+
+.handson-btn.link-btn {
+    background: #CDE9D6;
+}
+
+.handson-btn.link-btn:hover {
+    background: #D2E4FD;
+}
