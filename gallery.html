@@ -26,7 +26,8 @@
                 <div class="nav-dropdown-menu">
                     <a href="cpttm-notion/index.html">Notion Office Efficiency</a>
                     <a href="basic_python/index.html">Basic Python</a>
-                    <a href="fsig/index.html">FSIG</a>
+                    <a href="sketchup/index.html">SketchUp</a>
+                    <a href="unity/index.html">Unity</a>
                 </div>
             </div>
 
@@ -166,8 +167,62 @@
                 navLinks.classList.remove('open');
             });
         });
+
+        // 5. Lightbox 圖片放大與關閉功能
+        (function() {
+            const lightbox = document.getElementById('lightbox');
+            if (!lightbox) return;
+
+            const lightboxImg = document.getElementById('lightboxImg');
+            const lightboxClose = document.getElementById('lightboxClose');
+            const lbTitle = lightbox.querySelector('.lb-title');
+            const lbLocation = lightbox.querySelector('.lb-location');
+
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const img = this.querySelector('img');
+                    const src = this.getAttribute('data-src') || (img ? img.getAttribute('src') : '');
+                    const titleEl = this.querySelector('.title');
+                    const locEl = this.querySelector('.location');
+                    const dataLoc = this.getAttribute('data-location') || '';
+
+                    if (lightboxImg && src) {
+                        lightboxImg.src = src;
+                        lightboxImg.alt = img ? (img.alt || '放大圖片') : '放大圖片';
+                    }
+                    if (lbTitle) {
+                        lbTitle.textContent = titleEl ? titleEl.textContent.trim() : '';
+                    }
+                    if (lbLocation) {
+                        lbLocation.textContent = locEl ? locEl.textContent.trim() : dataLoc;
+                    }
+                    lightbox.classList.add('active');
+                });
+            });
+
+            function closeLightbox() {
+                lightbox.classList.remove('active');
+            }
+
+            if (lightboxClose) {
+                lightboxClose.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    closeLightbox();
+                });
+            }
+
+            lightbox.addEventListener('click', function(e) {
+                if (e.target === lightbox) {
+                    closeLightbox();
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                    closeLightbox();
+                }
+            });
+        })();
     </script>
-</body>
-</html>
 </body>
 </html>
