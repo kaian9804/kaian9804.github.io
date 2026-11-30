@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chapter 5 課堂實操練習：全流程 Notion AI 工作區與智慧資料庫 | Ka Ian</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="index.html">Notion</a>
+            <a href="index.html#course-materials">課程內容</a>
+            <a href="index.html#hands-on-exercises">實作練習</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section>
+            <div class="ex-header-bar">
+                <h2 class="section-title">🚀 Chapter 5 課堂實操練習：全流程 Notion AI 工作區與智慧資料庫</h2>
+                <a href="index.html" class="handson-btn">← Back to Course</a>
+            </div>
+            <div class="course-meta-pills">
+                <span class="course-pill">🗂️ Notion Office Efficiency</span>
+                <span class="course-pill">💻 Hands-on Exercise 5</span>
+                <span class="course-pill">🤖 100% Notion AI 全流程</span>
+            </div>
+            <div class="ex-prose">
+                <p><strong>📌 練習目標</strong></p>
+                <p>整合全系列所學，全程運用 <strong>Notion AI</strong> 完成從「零開始生成工作主頁與資料庫架構」、「批量撰寫與改寫內容」到「AI 屬性自動摘要／分類與 AI 問答檢索」的端到端工作流，體會 Notion AI 貫穿整個工作區的協作能力。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
+            <div class="ex-prose">
+                <ol>
+                    <li>使用 Notion AI 提示詞從零生成「活動／專案籌備主頁」大綱與初始結構，再搭配區塊調整排版。</li>
+                    <li>請 Notion AI 在主頁內直接生成「活動／任務追蹤資料庫」初始表格與範例資料。</li>
+                    <li>在資料庫中加入 <strong>AI Summary</strong> 與 <strong>AI Custom Fill</strong> 屬性，讓 Notion AI 自動提煉進度重點與標註「任務類型／緊急程度」。</li>
+                    <li>在頁面中貼入一段未整理的籌備紀錄草稿，呼叫 Notion AI 改寫為行動清單並萃取風險提醒。</li>
+                    <li>使用 Notion AI 針對頁面與資料庫內容進行提問與彙整，快速產出「本週優先事項簡報／摘要」。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的練習素材</h2>
+            <div class="ex-prose">
+                <h3>【素材一：未整理的活動籌備草稿（供 Notion AI 改寫與萃取）】</h3>
+                <div class="ex-transcript-box">
+                    下個月中要辦一場澳門數位效率工作坊，場地大概抓二十五人左右，目前還沒最後確認投影機跟 Wi-Fi 密碼，明天要先打電話跟場地窗口確認。投影片大綱已經想好一半了，Notion 資料庫跟 AI 實操的案例還要再補齊兩組，這週五前要弄好。另外報名表單還沒做好，想順便加一個問卷問大家平常最卡關的整理情境，這週三前要把表單連結發出去。還有工作坊當天的茶點跟講義印製，講義大概印三十份備用，下週二前要確認好數量跟預算。
+                </div>
+
+                <h3>【素材二：給 Notion AI 生成資料庫的初始主題描述】</h3>
+                <div class="ex-prompt-quote">
+                    請幫我建立一個「澳門數位效率工作坊籌備資料庫」，包含欄位：任務名稱、負責領域、狀態（未開始、進行中、已完成）、截止日期、備註說明，並先填入 4 筆符合工作坊籌備情境的範例資料。
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🧭 第三部分：學生詳細實操步驟</h2>
+            <div class="ex-prose">
+                <h3>Step 1：用 Notion AI 生成工作主頁骨架</h3>
+                <ol>
+                    <li>建立一個新頁面，命名為「澳門數位效率工作坊總覽」，在空白處按空白鍵或輸入 <span class="ex-code">/ai</span> 呼叫 Notion AI。</li>
+                    <li>
+                        輸入指令讓 AI 規劃頁面架構：
+                        <div class="ex-prompt-quote">
+                            請為「澳門數位效率工作坊籌備」建立一份清晰的頁面結構與區塊規劃，包含：工作坊目標、籌備里程碑、場地與物資清單、以及待確認事項，語氣簡潔專業。
+                        </div>
+                    </li>
+                    <li>檢視 AI 生成的內容，微調標題與版面層級。</li>
+                </ol>
+
+                <h3>Step 2：請 Notion AI 生成資料庫與範例資料</h3>
+                <ol>
+                    <li>在頁面下方呼叫 Notion AI，貼上【素材二】的指令，讓 AI 直接生成籌備任務資料庫與 4 筆範例紀錄。</li>
+                    <li>確認 AI 產出的欄位與資料內容後，再把【素材一】的草稿貼入頁面中，呼叫 Notion AI 輸入：
+                        <div class="ex-prompt-quote">
+                            請將這段籌備草稿整理成條列式待辦事項，並標出每項任務的建議期限與潛在風險提醒。
+                        </div>
+                    </li>
+                </ol>
+
+                <h3>Step 3：啟用 AI Summary 與 AI Custom Fill 資料庫屬性</h3>
+                <ol>
+                    <li>在籌備資料庫右上角點擊 <span class="ex-code">+ Add property</span>，新增 <strong>AI Summary</strong> 指向「備註說明」，讓 Notion AI 自動摘要每筆任務細節。</li>
+                    <li>
+                        再新增 <strong>AI Custom Fill</strong> 屬性，命名為「AI 任務屬性」，輸入自訂指令：
+                        <div class="ex-prompt-quote">
+                            請根據「任務名稱」與「備註說明」，用 4 個字以內標註任務性質與急迫感（例如：場地急件、教材製作、報名推廣）。
+                        </div>
+                    </li>
+                    <li>點擊執行，檢視 Notion AI 批量填寫的結果。</li>
+                </ol>
+
+                <h3>Step 4：運用 Notion AI 彙整總覽與回答問題</h3>
+                <ol>
+                    <li>在工作主頁底部呼叫 Notion AI，輸入指令：
+                        <div class="ex-prompt-quote">
+                            請根據本頁面的籌備草稿與任務資料庫內容，幫我彙整一份「目前最需要優先處理的 3 件事」摘要，方便我快速向團隊報告。
+                        </div>
+                    </li>
+                    <li>檢查 AI 產出的彙整是否涵蓋場地確認、報名表單與教材準備等關鍵重點。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🤔 第四部分：思考</h2>
+            <div class="ex-prose">
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q1</span>
+                        <p class="ex-q-text">在「全流程使用 Notion AI」的工作模式中，從「生成初稿與資料庫結構」到「AI 屬性批量分析」再到「最後彙整報告」，哪一個階段最能節省從零發想與重複整理的工時？為什麼？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            「生成初始結構／草稿」與「AI 屬性批量分析」通常最省時：前者能快速克服空白頁焦慮、建立可用的大綱與範例資料；後者則能在資料量增加時自動提煉摘要與標籤，省去逐筆人工閱讀與分類的時間。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q2</span>
+                        <p class="ex-q-text">當整個工作區高度依賴 Notion AI 生成與彙整時，為什麼在「截止日期、名額／份數與預算金額」這類關鍵資訊上仍建議由人工核對？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            日期、數量與預算直接影響對外公告、採購成本與執行排程，一旦出現推算偏差或遺漏容易造成實務失誤；由 AI 負責草擬、整理與歸納，再由人工把關關鍵數字與決策，是最穩健且高效的協作方式。
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <div class="ex-tip-box">
+            <h3>💡 小提醒</h3>
+            <p>全流程使用 Notion AI 的關鍵在於「<strong>AI 負責起草、結構化與歸納，你負責定方向、補細節與做判斷</strong>」。先讓 AI 幫你搭好架子，再把心力放在真正需要創意與決策的地方！</p>
+        </div>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="notion_ex5.html" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>

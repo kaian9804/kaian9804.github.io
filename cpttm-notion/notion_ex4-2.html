@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chapter 4-2 課堂實操練習：Notion AI 資料庫屬性與智慧自動化工作流 | Ka Ian</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="index.html">Notion</a>
+            <a href="index.html#course-materials">課程內容</a>
+            <a href="index.html#hands-on-exercises">實作練習</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section>
+            <div class="ex-header-bar">
+                <h2 class="section-title">⚡ Chapter 4-2 課堂實操練習：Notion AI 資料庫屬性與智慧自動化工作流</h2>
+                <a href="index.html" class="handson-btn">← Back to Course</a>
+            </div>
+            <div class="course-meta-pills">
+                <span class="course-pill">🗂️ Notion Office Efficiency</span>
+                <span class="course-pill">💻 Hands-on Exercise 4-2</span>
+                <span class="course-pill">🤖 Notion AI 屬性 × Automations</span>
+            </div>
+            <div class="ex-prose">
+                <p><strong>📌 練習目標</strong></p>
+                <p>深入體驗 <strong>Notion AI</strong> 在資料庫中的實戰應用：不僅能像 4-1 一樣在頁面中處理單篇文字，更能直接嵌入資料庫欄位（<strong>AI Summary</strong>、<strong>AI Custom Fill</strong> 與 <strong>AI Autofill</strong>），批量為每筆紀錄自動提煉摘要、萃取風格標籤與推薦亮點，並與 <strong>Automations</strong> 串接成「AI 自動分析 ＋ 狀態觸發回填」的一站式智慧工作流。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
+            <div class="ex-prose">
+                <ol>
+                    <li>建立「口袋咖啡廳與探店心得」資料庫，輸入下方 Sample 數據，作為 Notion AI 批量分析的資料來源。</li>
+                    <li>設定 <strong>Notion AI Summary</strong> 屬性：讓 AI 自動閱讀每筆「探店心得與筆記描述」，批量生成一行重點摘要。</li>
+                    <li>設定 <strong>Notion AI Custom Fill（風格分析）</strong> 屬性：透過自訂提示詞（Prompt），讓 AI 自動判斷並標註店家風格（如：溫馨、熱鬧、極簡）。</li>
+                    <li>設定 <strong>Notion AI Custom Fill（推薦場景）</strong> 屬性：再次運用 Notion AI 萃取「適合對象或造訪情境」（如：適合辦公、貓奴拍照、咖啡愛好者），體會多維度 AI 欄位自動填表。</li>
+                    <li>設定資料庫 <strong>Automations</strong>：當「造訪狀態」變更為「已朝聖」時自動填入「打卡日期」為今天，完成從 AI 資訊整理到狀態追蹤的完整自動化流程。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的 Sample 數據</h2>
+            <div class="ex-prose">
+                <p>請在你的 Notion 表格中輸入以下 3 筆範例資料（後續 Notion AI 將直接根據「探店心得與筆記描述」自動生成三個 AI 分析欄位）：</p>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr><th>咖啡廳名稱</th><th>探店心得與筆記描述</th><th>造訪狀態</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>角落時光咖啡</td>
+                            <td>隱身在老宅巷弄裡的一家手沖咖啡館，木質調裝潢非常溫馨，老闆對豆子的烘焙很有講究，拿鐵帶有淡淡的花香，環境安靜很適合帶筆電去工作或看書。</td>
+                            <td>想去</td>
+                        </tr>
+                        <tr>
+                            <td>喵星人手作甜點</td>
+                            <td>店內有四隻超可愛的布偶貓隨處走動，招牌草莓千層蛋糕甜而不膩，不過假日人潮真的非常多，限時兩小時且稍微有點吵雜，適合喜歡貓咪和拍照的朋友。</td>
+                            <td>想去</td>
+                        </tr>
+                        <tr>
+                            <td>Minimalist Lab</td>
+                            <td>全白色系的極簡工業風裝潢，採光非常好怎麼拍都好看。他們的特調西西里咖啡口感清爽，店員態度也很親切，已經回訪過好幾次了！</td>
+                            <td>已朝聖</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🧭 第三部分：學生詳細實操步驟</h2>
+            <div class="ex-prose">
+                <h3>Step 1：建立資料庫並啟用 Notion AI Summary（自動提煉重點）</h3>
+                <ol>
+                    <li>將上述表格轉為 Notion 資料庫，並確認欄位名稱清楚。</li>
+                    <li>點擊右上角 <span class="ex-code">+ Add property</span>，在屬性選單中找到 <strong>AI</strong> 區塊並選擇 <strong>AI Summary</strong>。</li>
+                    <li>將分析來源欄位指向「探店心得與筆記描述」，點擊 <strong>Auto-fill / Update</strong>，觀察 Notion AI 如何一口氣為所有咖啡廳生成一行精簡摘要。</li>
+                </ol>
+
+                <h3>Step 2：設定第一個 Notion AI Custom Fill（自動判別店家風格）</h3>
+                <ol>
+                    <li>再次點擊 <span class="ex-code">+ Add property</span>，選擇 AI 類別中的 <strong>AI Custom Fill</strong>，將欄位命名為「AI 風格標籤」。</li>
+                    <li>
+                        在自訂指令（Prompt）欄位輸入以下提示詞，讓 Notion AI 從文字語意中萃取固定格式的風格詞：
+                        <div class="ex-prompt-quote">
+                            請根據「探店心得與筆記描述」，用兩個字形容這家店的風格特色（例如：溫馨、熱鬧、極簡），只輸出兩個字即可。
+                        </div>
+                    </li>
+                    <li>點擊執行並觀察 Notion AI 如何自動完成三家店的風格標註。</li>
+                </ol>
+
+                <h3>Step 3：設定第二個 Notion AI Custom Fill（自動萃取適合場景）</h3>
+                <ol>
+                    <li>新增另一個 <strong>AI Custom Fill</strong> 屬性並命名為「AI 推薦情境」，體驗 Notion AI 同時從同一段筆記提煉不同維度的資訊。</li>
+                    <li>
+                        輸入自訂指令：
+                        <div class="ex-prompt-quote">
+                            請根據心得內容，用 6 個字以內歸納這家店最適合的造訪目的或對象（例如：安靜辦公閱讀、貓奴拍照打卡）。
+                        </div>
+                    </li>
+                    <li>確認 AI 自動填表結果後，思考日後新增第 4 筆咖啡廳心得時，這三個 AI 欄位都能自動更新。</li>
+                </ol>
+
+                <h3>Step 4：串接 Automations（狀態變更自動回填日期）</h3>
+                <ol>
+                    <li>在資料庫右上角點擊閃電圖標 <span class="ex-code">⚡ Automations</span>，為 AI 整理好的資料庫補上狀態觸發規則。</li>
+                    <li>設定觸發條件（Trigger）：當「造訪狀態」變更為「<strong>已朝聖</strong>」時。</li>
+                    <li>設定執行動作（Action）：自動將「打卡日期」屬性填入 <strong>Today（今天）</strong>。</li>
+                    <li>儲存設定後，嘗試將「角落時光咖啡」的狀態改為「已朝聖」，並在描述中補充新心得，觀察 <strong>Automations 自動填入日期</strong> 與 <strong>Notion AI 自動更新分析欄位</strong> 的完整協作效果！</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🤔 第四部分：思考</h2>
+            <div class="ex-prose">
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q1</span>
+                        <p class="ex-q-text">與 Chapter 4-1 在單一頁面呼叫 Notion AI 相比，將 Notion AI 直接設定為「資料庫屬性（AI Summary / AI Custom Fill）」在處理多筆資料時有什麼顯著優勢？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            在頁面中呼叫 AI 一次只能處理單篇內容，而將 Notion AI 設為資料庫屬性後，同一套提示詞規則可批量套用到整張資料庫的所有紀錄；之後每新增或修改一筆探店心得，AI 欄位也能自動重新生成對應的摘要與標籤，大幅提升批量整理效率。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q2</span>
+                        <p class="ex-q-text">在設定 Notion AI Custom Fill 的提示詞時，為什麼明確要求「只輸出兩個字」或「6 個字以內」並附上範例，會讓 AI 生成的資料庫欄位更實用？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            限制字數與提供範例能約束 Notion AI 輸出高度一致、精簡的短詞，避免產出整段長句或格式不一的文字，讓資料庫表格版面更整齊，也更利於後續搜尋與分類檢視。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q3</span>
+                        <p class="ex-q-text">在這個練習中，Notion AI 屬性與 Automations 分別負責什麼角色？兩者結合如何構成完整的自動化工作流？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            Notion AI 負責「語意理解與非結構化內容萃取」（讀懂探店筆記並自動填寫摘要、風格與推薦情境）；Automations 則負責「確定性的條件觸發」（偵測造訪狀態改為已朝聖時自動填入今天日期）。兩者配合即可同時免去人工歸納文字與手動補填日期的重複操作。
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <div class="ex-tip-box">
+            <h3>💡 小提醒</h3>
+            <p>在 Notion 資料庫中，只要先設計好 <strong>Notion AI 屬性（Summary 與 Custom Fill）</strong>，之後每次隨手貼入一段長文字心得，AI 就會自動幫你提煉重點並填好分類標籤，真正實現「輸入一段話，自動長出完整結構化資料」！</p>
+        </div>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="notion_ex4-2.html" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>

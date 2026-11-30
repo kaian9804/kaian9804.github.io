@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chapter 3 課堂實操練習：專案管理與任務追蹤系統 | Ka Ian</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="index.html">Notion</a>
+            <a href="index.html#course-materials">課程內容</a>
+            <a href="index.html#hands-on-exercises">實作練習</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section>
+            <div class="ex-header-bar">
+                <h2 class="section-title">🎯 Chapter 3 課堂實操練習：專案管理與任務追蹤系統</h2>
+                <a href="index.html" class="handson-btn">← Back to Course</a>
+            </div>
+            <div class="course-meta-pills">
+                <span class="course-pill">🗂️ Notion Office Efficiency</span>
+                <span class="course-pill">💻 Hands-on Exercise 3</span>
+            </div>
+            <div class="ex-prose">
+                <p><strong>📌 練習目標</strong></p>
+                <p>學習如何在 Notion 中建立多資料庫關聯（Relation），建構「專案（Projects）」與「任務（Tasks）」的主從架構，並結合截止日期（Due Date）、進度彙總（Rollup）、時程狀態公式（Formula）以及多維度檢視（Board / Filtered Views），落實常見的專案進度與排程追蹤。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
+            <div class="ex-prose">
+                <ol>
+                    <li>建立兩個獨立資料庫：「專案主表」與「任務清單」，並運用 Relation（關聯關係）進行雙向串聯。</li>
+                    <li>為任務資料庫設定 Status（狀態）、Priority（優先級）與 Due Date（截止日期），並建立 Formula（公式）自動標示時程／逾期警示。</li>
+                    <li>在「專案主表」中運用 Rollup（彙總）追蹤各專案的任務數量與完成進度。</li>
+                    <li>建立多維度檢視：包含按狀態分組的「看板檢視（Board View）」，以及按專案分組或篩選未完成／高優先級任務的追蹤檢視。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的範例資料</h2>
+            <div class="ex-prose">
+                <h3>【資料庫一：專案主表】</h3>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr><th>專案名稱</th><th>負責人</th><th>目標期限</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>CPTTM Notion 課程優化</td><td>Ian</td><td>2026-12-15</td></tr>
+                        <tr><td>澳門文創 AI 應用研究</td><td>Ian</td><td>2026-12-30</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ex-prose">
+                <h3>【資料庫二：任務清單】</h3>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr><th>任務名稱</th><th>所屬專案</th><th>狀態</th><th>優先級</th><th>截止日期</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>撰寫 Chapter 3 投影片</td><td>CPTTM Notion 課程優化</td><td>進行中</td><td>高</td><td>2026-12-05</td></tr>
+                        <tr><td>製作 Chapter 3 實操網頁</td><td>CPTTM Notion 課程優化</td><td>未開始</td><td>高</td><td>2026-12-10</td></tr>
+                        <tr><td>收集澳門文創店鋪數據</td><td>澳門文創 AI 應用研究</td><td>已完成</td><td>中</td><td>2026-11-25</td></tr>
+                        <tr><td>測試 Notion AI 自動摘要功能</td><td>澳門文創 AI 應用研究</td><td>進行中</td><td>中</td><td>2026-12-20</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🧭 第三部分：學生實操步驟</h2>
+            <div class="ex-prose">
+                <h3>Step 1：建立專案與任務資料庫</h3>
+                <ol>
+                    <li>開新頁面，輸入 <span class="ex-code">/table</span> 建立第一個命名為「專案主表」的資料庫，並輸入上方 2 筆專案資料。</li>
+                    <li>在下方再建立第二個資料庫命名為「任務清單」，並輸入 4 筆任務資料。</li>
+                </ol>
+
+                <h3>Step 2：設定關聯（Relation）與排程欄位</h3>
+                <ol>
+                    <li>在「任務清單」資料庫中，點擊 <span class="ex-code">+ Add property</span>，選擇 <strong>Relation</strong> 連結至「專案主表」，開啟雙向關聯（<span class="ex-code">Show on 專案主表</span>），並為各任務勾選所屬專案。</li>
+                    <li>將「狀態」設為 <strong>Status</strong>（未開始、進行中、已完成），「優先級」設為 <strong>Select</strong>（高、中、低），並新增「截止日期」設為 <strong>Date</strong>。</li>
+                </ol>
+
+                <h3>Step 3：加入時程警示公式（Formula）與專案進度彙總（Rollup）</h3>
+                <ol>
+                    <li>在「任務清單」新增「時程狀態」欄位（屬性選 <strong>Formula</strong>），利用「狀態」與「截止日期」比對今日（<span class="ex-code">today()</span>）判斷排程風險，例如：若狀態為「已完成」顯示「已完成」；否則若截止日期早於今日顯示「⚠️ 已逾期」，其餘顯示「排程中」。</li>
+                    <li>回到「專案主表」新增 <strong>Rollup</strong> 欄位，關聯至「任務清單」：先建立「任務總數」（計算關聯任務的筆數），再建立「完成進度」（勾選「狀態」並將 Calculate 設為 <strong>Percent checked</strong> 或 <strong>Percent per group</strong>，觀察各專案完成比例）。</li>
+                </ol>
+
+                <h3>Step 4：建立看板檢視與追蹤檢視</h3>
+                <ol>
+                    <li>在「任務清單」點擊「<span class="ex-code">+</span>」新增 <strong>Board（看板）</strong>，將 <strong>Group by</strong> 設為 <strong>Status（狀態）</strong>，並於卡片顯示屬性中勾選「所屬專案」、「優先級」與「截止日期」，拖拉卡片測試進度更新。</li>
+                    <li>再新增一個檢視（可選 <strong>Board</strong> 並將 <strong>Group by</strong> 改為「所屬專案」，或使用 <strong>Filter</strong> 篩選出「狀態 ≠ 已完成」且「優先級 = 高」的待處理重點任務），模擬專案排程檢視。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🤔 第四部分：思考</h2>
+            <div class="ex-prose">
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q1</span>
+                        <p class="ex-q-text">在專案排程中，將「截止日期（Due Date）」與「時程狀態 Formula」結合後，為何比單純只看「狀態（Status）」更容易及早發現延誤風險？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            任務的「狀態」只反映當下執行階段（例如仍停留在「未開始」或「進行中」），無法直接看出是否逼近或超過期限；加入截止日期與 Formula 比對今日日期後，系統可主動標示「已逾期」或即將到期的項目，讓負責人在問題擴大前及早介入處理。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q2</span>
+                        <p class="ex-q-text">透過「專案主表」的 Rollup 看到各專案的任務數量與完成百分比後，當某個專案進度落後時，專案排程上可以採取哪些調整方式（例如重新分配優先級、拆解大任務或調整截止期限）？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            當完成率偏低或剩餘任務過多時，可先將關鍵路徑上的任務調為「高」優先級、把範圍過大的任務拆分成較小且可快速交付的子任務，必要時與相關人員溝通調整里程碑或截止日期，並集中資源先處理阻塞進度的項目。
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <div class="ex-tip-box">
+            <h3>💡 小提醒</h3>
+            <p>專案管理的核心不只是列出待辦，而是讓「任務關聯專案、日期對齊期限、進度可被彙總」。先做好 Relation 與 Rollup，再搭配看板與篩選檢視，就能清楚掌握整體排程與瓶頸！</p>
+        </div>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="notion_ex3.html" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>

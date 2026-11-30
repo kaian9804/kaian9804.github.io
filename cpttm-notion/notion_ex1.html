@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chapter 1 課堂實操練習：Notion 基礎架構與個人工作區排版 | Ka Ian</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="index.html">Notion</a>
+            <a href="index.html#course-materials">課程內容</a>
+            <a href="index.html#hands-on-exercises">實作練習</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section>
+            <div class="ex-header-bar">
+                <h2 class="section-title">📝 Chapter 1 課堂實操練習：Notion 基礎架構與個人工作區排版</h2>
+                <a href="index.html" class="handson-btn">← Back to Course</a>
+            </div>
+            <div class="course-meta-pills">
+                <span class="course-pill">🗂️ Notion Office Efficiency</span>
+                <span class="course-pill">💻 Hands-on Exercise 1</span>
+            </div>
+            <div class="ex-prose">
+                <p><strong>📌 練習目標</strong></p>
+                <p>掌握 Notion 最核心的「區塊（Blocks）」思維與快捷斜線指令（<span class="ex-code">/</span> 指令），學習如何從零建立一個結構清晰、具備多欄排版與互動摺疊清單的個人每日工作主頁（Dashboard）。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
+            <div class="ex-prose">
+                <ol>
+                    <li>建立一個全新的 Notion 頁面，並為其設定專屬圖示（Icon）與封面圖片（Cover）。</li>
+                    <li>運用大、中、小標題（H1、H2、H3）與分隔線（Divider）規劃頁面資訊層級。</li>
+                    <li>建立「重點提示框（Callout）」放置每日座右銘或重要提醒。</li>
+                    <li>建立「摺疊清單（Toggle List）」收納詳細筆記，保持版面整潔。</li>
+                    <li>使用多欄排版（Columns）將「每日待辦事項（To-Do List）」與「快速筆記區」並排顯示。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的範例內容</h2>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr>
+                            <th>區塊類型</th>
+                            <th>輸入內容範例</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>頁面標題</td>
+                            <td>我的 Notion 效率工作區</td>
+                        </tr>
+                        <tr>
+                            <td>Callout 提示框</td>
+                            <td>💡 今日核心目標：專注完成最重要的三件事！</td>
+                        </tr>
+                        <tr>
+                            <td>待辦清單 (To-Do)</td>
+                            <td>
+                                ☐ 整理本週會議筆記<br>
+                                ☐ 練習 Notion 快捷鍵操作<br>
+                                ☐ 規劃週末閱讀書單
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>摺疊清單 (Toggle)</td>
+                            <td>
+                                ▶ 常用 Notion 斜線指令速查<br>
+                                （展開後輸入：<span class="ex-code">/h1</span> 標題、<span class="ex-code">/todo</span> 待辦、<span class="ex-code">/callout</span> 提示框、<span class="ex-code">/toggle</span> 摺疊）
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🧭 第三部分：學生實操步驟</h2>
+            <div class="ex-prose">
+                <h3>Step 1：建立頁面與基本視覺設定</h3>
+                <ol>
+                    <li>點擊左側邊欄的「+ 新增頁面（New page）」，輸入標題「<strong>我的 Notion 效率工作區</strong>」。</li>
+                    <li>將滑鼠移至標題上方，點擊「<strong>Add icon</strong>」選擇一個喜歡的圖示，再點擊「<strong>Add cover</strong>」套用一張背景封面。</li>
+                </ol>
+
+                <h3>Step 2：建立提示框與摺疊清單</h3>
+                <ol>
+                    <li>在頁面空白處輸入 <span class="ex-code">/callout</span> 並按 Enter，輸入今日核心目標提示文字。</li>
+                    <li>在下方輸入 <span class="ex-code">/toggle</span> 建立摺疊清單，輸入標題後點擊左側小三角形展開，填入常用斜線指令筆記。</li>
+                </ol>
+
+                <h3>Step 3：設定雙欄並排排版（Columns）</h3>
+                <ol>
+                    <li>輸入 <span class="ex-code">/h2</span> 建立「<strong>今日待辦</strong>」標題，下方輸入 <span class="ex-code">/todo</span> 建立 3 個待辦核取方塊。</li>
+                    <li>在下方再輸入 <span class="ex-code">/h2</span> 建立「<strong>靈感隨手記</strong>」標題。</li>
+                    <li>按住「靈感隨手記」左側的「<strong>⠿</strong>」六點抓手，將其向右拖曳至「今日待辦」的最右側，直到出現<strong>藍色垂直指示線</strong>後放開，完成雙欄並排！</li>
+                </ol>
+            </div>
+        </section>
+
+        <div class="ex-tip-box">
+            <h3>💡 小提醒</h3>
+            <p>在 Notion 中，任何文字、圖片或清單都是一個獨立的「區塊（Block）」。只要善用「<span class="ex-code">/</span>」斜線指令與「<strong>⠿</strong>」拖曳抓手，不用寫任何程式碼就能排出版面精美的數位筆記！</p>
+        </div>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="notion_ex1.html" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>

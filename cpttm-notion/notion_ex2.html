@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chapter 2 課堂實操練習：圖書資料庫與關聯設定 | Ka Ian</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="index.html">Notion</a>
+            <a href="index.html#course-materials">課程內容</a>
+            <a href="index.html#hands-on-exercises">實作練習</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section>
+            <div class="ex-header-bar">
+                <h2 class="section-title">📚 Chapter 2 課堂實操練習：圖書資料庫與關聯設定</h2>
+                <a href="index.html" class="handson-btn">← Back to Course</a>
+            </div>
+            <div class="course-meta-pills">
+                <span class="course-pill">🗂️ Notion Office Efficiency</span>
+                <span class="course-pill">💻 Hands-on Exercise 2</span>
+            </div>
+            <div class="ex-prose">
+                <p><strong>📌 練習目標</strong></p>
+                <p>學習如何在 Notion 中建立普通表格，並將其一鍵轉換為強大的「資料庫（Database）」。透過設定屬性（Properties）、篩選器（Filter）、排序（Sort）以及建立多資料庫之間的「關聯（Relation）」，打造個人或團隊的數位圖書管理系統。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
+            <div class="ex-prose">
+                <ol>
+                    <li>建立一個全頁表格（Full-page table）或內嵌表格（In-line table）。</li>
+                    <li>將提供的 8 本圖書資料準確輸入表格中。</li>
+                    <li>將表格「轉換成資料庫（Turn into database）」。</li>
+                    <li>為資料庫欄位設定正確的屬性類型（如多選標籤、數字等）。</li>
+                    <li>設定進階篩選條件與排序，快速檢索圖書。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的範例資料</h2>
+            <div class="ex-prose">
+                <p>請在你的 Notion 表格中輸入以下 8 本書的資料：</p>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr>
+                            <th>圖書名稱</th>
+                            <th>作者</th>
+                            <th>出版社</th>
+                            <th>語言</th>
+                            <th>類型</th>
+                            <th>頁數</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>解憂雜貨店</td><td>東野圭吾</td><td>獨步文化</td><td>繁體中文</td><td>小說/懸疑</td><td>320</td></tr>
+                        <tr><td>原子習慣</td><td>James Clear</td><td>方智出版社</td><td>繁體中文</td><td>心理/自我成長</td><td>336</td></tr>
+                        <tr><td>沙丘</td><td>Frank Herbert</td><td>大家出版</td><td>繁體中文</td><td>科幻</td><td>672</td></tr>
+                        <tr><td>人類大歷史</td><td>東野圭吾</td><td>天下文化</td><td>繁體中文</td><td>歷史/科普</td><td>464</td></tr>
+                        <tr><td>挪威的森林</td><td>村上春樹</td><td>獨步文化</td><td>繁體中文</td><td>文學小說</td><td>532</td></tr>
+                        <tr><td>思考的藝術</td><td>James Clear</td><td>方智出版社</td><td>繁體中文</td><td>心理/自我成長</td><td>288</td></tr>
+                        <tr><td>基地</td><td>Frank Herbert</td><td>大家出版</td><td>繁體中文</td><td>科幻</td><td>512</td></tr>
+                        <tr><td>1Q84</td><td>村上春樹</td><td>天下文化</td><td>繁體中文</td><td>魔幻現實主義</td><td>928</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🧭 第三部分：學生實操步驟</h2>
+            <div class="ex-prose">
+                <h3>Step 1：建立表格並轉換為資料庫</h3>
+                <ol>
+                    <li>開新頁面，輸入 <span class="ex-code">/table</span> 建立一個內嵌表格。</li>
+                    <li>將上述 8 本書的資料完整填入表格中。</li>
+                    <li>點擊表格左上角的選單（或點選區塊左側的「<strong>⠿</strong>」抓手），選擇「<strong>轉換成資料庫 (Turn into database)</strong>」。</li>
+                </ol>
+
+                <h3>Step 2：設定欄位屬性（Properties）</h3>
+                <ol>
+                    <li>將「<strong>出版社</strong>」與「<strong>類型</strong>」欄位的屬性類型改為「<strong>多選 (Multi-select)</strong>」。</li>
+                    <li>將「<strong>頁數</strong>」欄位的屬性類型改為「<strong>數字 (# 號碼)</strong>」。</li>
+                </ol>
+
+                <h3>Step 3：設定篩選與排序（Filter &amp; Sort）</h3>
+                <ol>
+                    <li>點擊資料庫右上角的 <strong>Filter（篩選）</strong>，設定條件：「<span class="ex-code">頁數 &gt; 500</span>」，觀察畫面如何自動過濾書籍。</li>
+                    <li>點擊 <strong>Sort（排序）</strong>，設定「<strong>頁數</strong>」由大到小（降序排序）。</li>
+                </ol>
+
+                <h3>Step 4：建立出版社關聯資料庫（Relation）</h3>
+                <ol>
+                    <li>新建第二個資料庫命名為「<strong>出版社</strong>」，並輸入各出版社的簡介。</li>
+                    <li>在「<strong>我的圖書館</strong>」資料庫中新增一個屬性，選擇「<strong>關聯關係 (Relation)</strong>」，並與「<strong>出版社</strong>」資料庫進行雙向連接。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🤔 第四部分：思考</h2>
+            <div class="ex-prose">
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q1</span>
+                        <p class="ex-q-text">在實際工作或學習場景中，哪些日常記錄（例如客戶資料、課程筆記、專案進度）適合拆分成兩個相互關聯的資料庫，而非全部塞進同一張表格中？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            當「主體」與「明細／紀錄」存在一對多或多對多關係，且主體本身有獨立屬性時最適合拆分（例如「課程／專案」與「課堂筆記／任務清單」，或「客戶／出版社」與「聯絡紀錄／書籍清單」）。分開維護可避免重複輸入相同資訊，也方便各自建立專屬檢視。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q2</span>
+                        <p class="ex-q-text">除了「頁數 &gt; 500」與「依頁數排序」之外，你會如何為這個圖書資料庫設定不同的檢視方式（例如按「類型」分組的看板 Board View，或按「出版社」篩選的檢視）以提升檢索效率？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            可建立按「類型」分組的 Board View 快速瀏覽不同主題的藏書，或新增按「出版社」／「作者」篩選的檢視方便集中查找特定來源或作者的作品，也能搭配 Gallery View 搭配封面檢視提升視覺辨識度。
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <div class="ex-tip-box">
+            <h3>💡 小提醒</h3>
+            <p>初學 Notion 資料庫時，不需要一開始就建立太複雜的關聯。先掌握「表格轉資料庫」與「屬性設定」的基本邏輯，就能輕鬆管理生活與工作中的各類數據！</p>
+        </div>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="notion_ex2.html" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>
