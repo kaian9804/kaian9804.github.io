@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Chapter 3 課堂實操練習：專案管理與任務追蹤系統 | Ka Ian</title>
+    <title>Chapter 3 課堂實操練習：完整 OKR 目標與關鍵結果追蹤系統 | Ka Ian</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="../courses.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -22,19 +22,21 @@
         </div>
     </nav>
 
-    <div class="container">
+    <div class="container" id="top">
         <section>
             <div class="ex-header-bar">
-                <h2 class="section-title">🎯 Chapter 3 課堂實操練習：專案管理與任務追蹤系統</h2>
+                <h2 class="section-title">🎯 Chapter 3 課堂實操練習：完整 OKR 目標與關鍵結果追蹤系統</h2>
                 <a href="index.html" class="handson-btn">← Back to Course</a>
             </div>
             <div class="course-meta-pills">
                 <span class="course-pill">🗂️ Notion Office Efficiency</span>
                 <span class="course-pill">💻 Hands-on Exercise 3</span>
+                <span class="course-pill">🎯 完整 OKR 模型（O × KR × Tasks）</span>
             </div>
             <div class="ex-prose">
                 <p><strong>📌 練習目標</strong></p>
-                <p>學習如何在 Notion 中建立多資料庫關聯（Relation），建構「專案（Projects）」與「任務（Tasks）」的主從架構，並結合截止日期（Due Date）、進度彙總（Rollup）、時程狀態公式（Formula）以及多維度檢視（Board / Filtered Views），落實常見的專案進度與排程追蹤。</p>
+                <p>在 Notion 中完整建構三層式 <strong>OKR（Objectives and Key Results，目標與關鍵結果）</strong>追蹤系統：由上而下串聯「<strong>目標（Objectives, O）</strong>」、「<strong>關鍵結果（Key Results, KR）</strong>」與「<strong>行動任務（Tasks / Initiatives）</strong>」。學會設定<strong>起始基準值（Start）</strong>、<strong>目前數值（Current）</strong>與<strong>目標數值（Target）</strong>，透過 <strong>Formula</strong> 精準計算增量達成率與健康燈號，運用 <strong>Rollup</strong> 逐層彙總 KR 任務進度與 Objective 總達成率，並建立每週 <strong>OKR Check-in</strong> 檢視與看板。</p>
+                <p><strong>📌 這份練習僅供參考，可自行於課後完成</strong></p>
             </div>
         </section>
 
@@ -42,74 +44,254 @@
             <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
             <div class="ex-prose">
                 <ol>
-                    <li>建立兩個獨立資料庫：「專案主表」與「任務清單」，並運用 Relation（關聯關係）進行雙向串聯。</li>
-                    <li>為任務資料庫設定 Status（狀態）、Priority（優先級）與 Due Date（截止日期），並建立 Formula（公式）自動標示時程／逾期警示。</li>
-                    <li>在「專案主表」中運用 Rollup（彙總）追蹤各專案的任務數量與完成進度。</li>
-                    <li>建立多維度檢視：包含按狀態分組的「看板檢視（Board View）」，以及按專案分組或篩選未完成／高優先級任務的追蹤檢視。</li>
+                    <li>建立三個階層關聯資料庫：「<strong>目標主表（Objectives）</strong>」、「<strong>關鍵結果清單（Key Results）</strong>」與「<strong>行動任務清單（Tasks）</strong>」，運用雙向 <strong>Relation</strong> 形成 <code>Objective ➔ Key Results ➔ Tasks</code> 完整結構。</li>
+                    <li>在「關鍵結果清單」加入「<strong>起始數值（Start）</strong>」、「<strong>目前數值（Current）</strong>」、「<strong>目標數值（Target）</strong>」、「<strong>單位</strong>」、「<strong>信心狀態</strong>」與「<strong>截止日期</strong>」，並撰寫 <strong>Formula</strong> 精準計算增量達成率（<code>(目前 - 起始) ÷ (目標 - 起始)</code>）與進度狀態燈號。</li>
+                    <li>建立雙層 <strong>Rollup</strong> 彙總：在 KR 表彙總底下「行動任務完成率」，在 Objectives 表彙總底下「KR 數量」與「Objective 平均達成率」。</li>
+                    <li>建立多個實務檢視：包含「<strong>OKR 總覽分組檢視</strong>」、「<strong>信心狀態看板（Board View）</strong>」以及篩選「有風險／落後」項目的「<strong>每週 Check-in 檢視</strong>」。</li>
                 </ol>
             </div>
         </section>
 
         <section>
-            <h2 class="section-title">✍️ 第二部分：所需輸入的範例資料</h2>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的完整 OKR 範例資料</h2>
             <div class="ex-prose">
-                <h3>【資料庫一：專案主表】</h3>
+                <h3>【資料庫一：目標主表（Objectives）】</h3>
+                <p>定性方向（回答「我們想去哪裡」）：</p>
             </div>
             <div class="ex-table-wrap">
                 <table class="ex-table">
                     <thead>
-                        <tr><th>專案名稱</th><th>負責人</th><th>目標期限</th></tr>
+                        <tr><th>目標編號</th><th>目標名稱（Objective）</th><th>負責人</th><th>考核週期</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>CPTTM Notion 課程優化</td><td>Ian</td><td>2026-12-15</td></tr>
-                        <tr><td>澳門文創 AI 應用研究</td><td>Ian</td><td>2026-12-30</td></tr>
+                        <tr>
+                            <td>O1</td>
+                            <td>打造高實戰力的 Notion 辦公效率課程體驗</td>
+                            <td>Ian</td>
+                            <td>2026 Q4</td>
+                        </tr>
+                        <tr>
+                            <td>O2</td>
+                            <td>建立可複用的個人與團隊 AI 知識工作流</td>
+                            <td>Ian</td>
+                            <td>2026 Q4</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
 
             <div class="ex-prose">
-                <h3>【資料庫二：任務清單】</h3>
+                <h3>【資料庫二：關鍵結果清單（Key Results）】</h3>
+                <p>量化成果指標（包含起始基準值、目前數值與目標數值，回答「怎麼衡量到達沒」）：</p>
             </div>
             <div class="ex-table-wrap">
                 <table class="ex-table">
                     <thead>
-                        <tr><th>任務名稱</th><th>所屬專案</th><th>狀態</th><th>優先級</th><th>截止日期</th></tr>
+                        <tr><th>KR 編號</th><th>關鍵結果（Key Result）</th><th>所屬目標</th><th>起始數值</th><th>目前數值</th><th>目標數值</th><th>單位</th><th>信心狀態</th><th>截止日期</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>撰寫 Chapter 3 投影片</td><td>CPTTM Notion 課程優化</td><td>進行中</td><td>高</td><td>2026-12-05</td></tr>
-                        <tr><td>製作 Chapter 3 實操網頁</td><td>CPTTM Notion 課程優化</td><td>未開始</td><td>高</td><td>2026-12-10</td></tr>
-                        <tr><td>收集澳門文創店鋪數據</td><td>澳門文創 AI 應用研究</td><td>已完成</td><td>中</td><td>2026-11-25</td></tr>
-                        <tr><td>測試 Notion AI 自動摘要功能</td><td>澳門文創 AI 應用研究</td><td>進行中</td><td>中</td><td>2026-12-20</td></tr>
+                        <tr>
+                            <td>KR1-1</td>
+                            <td>完成 6 份互動式課堂實作練習網頁上線</td>
+                            <td>O1</td>
+                            <td>0</td>
+                            <td>5</td>
+                            <td>6</td>
+                            <td>份</td>
+                            <td>順利推進</td>
+                            <td>2026-12-08</td>
+                        </tr>
+                        <tr>
+                            <td>KR1-2</td>
+                            <td>學員課後實作完成率從 40% 提升至 85%</td>
+                            <td>O1</td>
+                            <td>40</td>
+                            <td>60</td>
+                            <td>85</td>
+                            <td>%</td>
+                            <td>有風險</td>
+                            <td>2026-12-15</td>
+                        </tr>
+                        <tr>
+                            <td>KR2-1</td>
+                            <td>建立並驗證 4 組可套用 AI 資料庫模板</td>
+                            <td>O2</td>
+                            <td>1</td>
+                            <td>4</td>
+                            <td>4</td>
+                            <td>組</td>
+                            <td>已達標</td>
+                            <td>2026-11-28</td>
+                        </tr>
+                        <tr>
+                            <td>KR2-2</td>
+                            <td>會議與探店筆記整理平均耗時由 20 分鐘縮短至 5 分鐘</td>
+                            <td>O2</td>
+                            <td>20</td>
+                            <td>8</td>
+                            <td>5</td>
+                            <td>分鐘</td>
+                            <td>順利推進</td>
+                            <td>2026-12-22</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ex-prose">
+                <h3>【資料庫三：行動任務清單（Tasks / Initiatives）】</h3>
+                <p>具體執行動作（回答「我們要做哪些事來推動 KR」）：</p>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr><th>任務名稱</th><th>對應 KR</th><th>任務狀態</th><th>優先級</th><th>截止日期</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>重構 Chapter 3 為 OKR 實作練習網頁</td>
+                            <td>KR1-1</td>
+                            <td>已完成</td>
+                            <td>高</td>
+                            <td>2026-12-02</td>
+                        </tr>
+                        <tr>
+                            <td>錄製 Chapter 3 公式操作補充示範短片</td>
+                            <td>KR1-2</td>
+                            <td>進行中</td>
+                            <td>高</td>
+                            <td>2026-12-06</td>
+                        </tr>
+                        <tr>
+                            <td>設計課後練習繳交檢查清單與範本</td>
+                            <td>KR1-2</td>
+                            <td>未開始</td>
+                            <td>中</td>
+                            <td>2026-12-10</td>
+                        </tr>
+                        <tr>
+                            <td>整理 AI 資料庫模板操作手冊</td>
+                            <td>KR2-1</td>
+                            <td>已完成</td>
+                            <td>中</td>
+                            <td>2026-11-26</td>
+                        </tr>
+                        <tr>
+                            <td>測試 Notion AI 自動摘要與 Custom Fill 提示詞</td>
+                            <td>KR2-2</td>
+                            <td>進行中</td>
+                            <td>高</td>
+                            <td>2026-12-12</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
         <section>
-            <h2 class="section-title">🧭 第三部分：學生實操步驟</h2>
+            <h2 class="section-title">🧭 第三部分：學生詳細實操步驟教學</h2>
             <div class="ex-prose">
-                <h3>Step 1：建立專案與任務資料庫</h3>
+                <h3>Step 1：建立三個 OKR 核心資料庫</h3>
                 <ol>
-                    <li>開新頁面，輸入 <span class="ex-code">/table</span> 建立第一個命名為「專案主表」的資料庫，並輸入上方 2 筆專案資料。</li>
-                    <li>在下方再建立第二個資料庫命名為「任務清單」，並輸入 4 筆任務資料。</li>
+                    <li>建立一個新頁面，命名為「<strong>2026 Q4 OKR 追蹤儀表板</strong>」。</li>
+                    <li>在頁面中輸入 <span class="ex-code">/table</span>，選擇 <strong>Table view</strong> ➔ 點擊 <strong>+ New database</strong>，建立第一個資料庫並命名為「<strong>目標主表（Objectives）</strong>」。</li>
+                    <li>點開第一個欄位（預設為 Name）改名為「目標名稱」，接著點擊右側 <span class="ex-code">+</span> 依序新增：
+                        <ul>
+                            <li>「目標編號」：屬性類型選 <strong>Text</strong></li>
+                            <li>「負責人」：屬性類型選 <strong>Text</strong>（或 Person）</li>
+                            <li>「考核週期」：屬性類型選 <strong>Select</strong>（新增選項 <span class="ex-code">2026 Q4</span>）</li>
+                        </ul>
+                    </li>
+                    <li>將第二部分【資料庫一】的 2 筆資料（O1、O2）填入表格中。</li>
+                    <li>在下方空白處重複輸入 <span class="ex-code">/table</span>，再分別建立「<strong>關鍵結果清單（Key Results）</strong>」與「<strong>行動任務清單（Tasks）</strong>」兩個資料庫，並先填入文字與數字資料（關聯欄位將於下一步建立）。</li>
                 </ol>
 
-                <h3>Step 2：設定關聯（Relation）與排程欄位</h3>
+                <h3>Step 2：設定三層雙向關聯（Relation）與屬性類型</h3>
                 <ol>
-                    <li>在「任務清單」資料庫中，點擊 <span class="ex-code">+ Add property</span>，選擇 <strong>Relation</strong> 連結至「專案主表」，開啟雙向關聯（<span class="ex-code">Show on 專案主表</span>），並為各任務勾選所屬專案。</li>
-                    <li>將「狀態」設為 <strong>Status</strong>（未開始、進行中、已完成），「優先級」設為 <strong>Select</strong>（高、中、低），並新增「截止日期」設為 <strong>Date</strong>。</li>
+                    <li><strong>連接 Objectives 與 Key Results</strong>：
+                        <ul>
+                            <li>在「關鍵結果清單」右側點擊 <span class="ex-code">+</span>，選擇 <strong>Relation（關聯關係）</strong>。</li>
+                            <li>在彈出選單中搜尋並點選「<strong>目標主表（Objectives）</strong>」。</li>
+                            <li>開啟「<strong>Show on 目標主表（Objectives）</strong>」開關（讓兩張表都能看到彼此），將此欄位命名為「<strong>所屬目標</strong>」，點擊 <strong>Add relation</strong>。</li>
+                            <li>逐列點擊「所屬目標」儲存格，將 KR1-1、KR1-2 連結至 <strong>O1</strong>；KR2-1、KR2-2 連結至 <strong>O2</strong>。</li>
+                        </ul>
+                    </li>
+                    <li><strong>確認 KR 數值與狀態屬性</strong>：
+                        <ul>
+                            <li>將「起始數值」、「目前數值」、「目標數值」三個欄位的屬性類型都設為 <strong>Number（# 號碼）</strong>。</li>
+                            <li>將「單位」設為 <strong>Select</strong>（新增：份、%、組、分鐘）。</li>
+                            <li>將「信心狀態」設為 <strong>Select</strong>（設定顏色標籤：<span class="ex-code">已達標</span> 綠色、<span class="ex-code">順利推進</span> 藍色、<span class="ex-code">有風險</span> 黃色、<span class="ex-code">落後</span> 紅色）。</li>
+                            <li>將「截止日期」設為 <strong>Date</strong>。</li>
+                        </ul>
+                    </li>
+                    <li><strong>連接 Key Results 與 Tasks</strong>：
+                        <ul>
+                            <li>在「行動任務清單（Tasks）」右側點擊 <span class="ex-code">+</span>，選擇 <strong>Relation</strong> 連結至「<strong>關鍵結果清單（Key Results）</strong>」，同樣開啟雙向顯示，命名為「<strong>對應 KR</strong>」。</li>
+                            <li>將 5 筆任務分別連結到對應的 KR1-1、KR1-2、KR2-1、KR2-2，並將「任務狀態」設為 <strong>Status</strong>（未開始、進行中、已完成），「優先級」設為 <strong>Select</strong>（高、中、低）。</li>
+                        </ul>
+                    </li>
                 </ol>
 
-                <h3>Step 3：加入時程警示公式（Formula）與專案進度彙總（Rollup）</h3>
+                <h3>Step 3：撰寫 KR 達成率公式（Formula）與進度健康燈號</h3>
                 <ol>
-                    <li>在「任務清單」新增「時程狀態」欄位（屬性選 <strong>Formula</strong>），利用「狀態」與「截止日期」比對今日（<span class="ex-code">today()</span>）判斷排程風險，例如：若狀態為「已完成」顯示「已完成」；否則若截止日期早於今日顯示「⚠️ 已逾期」，其餘顯示「排程中」。</li>
-                    <li>回到「專案主表」新增 <strong>Rollup</strong> 欄位，關聯至「任務清單」：先建立「任務總數」（計算關聯任務的筆數），再建立「完成進度」（勾選「狀態」並將 Calculate 設為 <strong>Percent checked</strong> 或 <strong>Percent per group</strong>，觀察各專案完成比例）。</li>
+                    <li>在「關鍵結果清單」右側點擊 <span class="ex-code">+</span>，選擇 <strong>Formula（公式）</strong>，命名為「<strong>KR 達成率(%)</strong>」。</li>
+                    <li>點擊公式欄位開啟編輯器，直接點選欄位名稱（新版 Notion 公式可直接用欄位名稱，不需寫 <span class="ex-code">prop()</span>），貼入以下較好理解的公式計算達成率：
+                        <div class="ex-prompt-quote">
+                            <code>round((目前數值 - 起始數值) / (目標數值 - 起始數值) * 100)</code>
+                        </div>
+                    </li>
+                    <li>檢查計算結果是否與預期一致：
+                        <ul>
+                            <li>KR1-1：<code>(5 - 0) ÷ (6 - 0) × 100 = 83%</code></li>
+                            <li>KR1-2：<code>(60 - 40) ÷ (85 - 40) × 100 = 44%</code>（若未扣掉起始值 40 會誤算為 71%，由此可看出起始基準值的重要性）</li>
+                            <li>KR2-1：<code>(4 - 1) ÷ (4 - 1) × 100 = 100%</code></li>
+                            <li>KR2-2：<code>(8 - 20) ÷ (5 - 20) × 100 = 80%</code>（負負得正，自動算出反向縮減進度）</li>
+                        </ul>
+                    </li>
+                    <li>在「KR 達成率(%)」欄位標題上點擊 <strong>Edit property</strong>，將 <strong>Show as</strong> 改為 <strong>Bar（進度條）</strong>，視覺化呈現達成比例。</li>
+                    <li>再新增一個 <strong>Formula</strong> 欄位命名為「<strong>健康燈號</strong>」，貼入以下簡潔的條件公式自動判斷狀態：
+                        <div class="ex-prompt-quote">
+                            <code>if(KR 達成率(%) &gt;= 100, "✅ 已達標", if(截止日期 &lt; today(), "🚨 已逾期", if(信心狀態 == "有風險", "⚠️ 需關注", "🟢 正常推進")))</code>
+                        </div>
+                    </li>
                 </ol>
 
-                <h3>Step 4：建立看板檢視與追蹤檢視</h3>
+                <h3>Step 4：建立雙層 Rollup 彙總（Tasks ➔ KR ➔ Objective）</h3>
                 <ol>
-                    <li>在「任務清單」點擊「<span class="ex-code">+</span>」新增 <strong>Board（看板）</strong>，將 <strong>Group by</strong> 設為 <strong>Status（狀態）</strong>，並於卡片顯示屬性中勾選「所屬專案」、「優先級」與「截止日期」，拖拉卡片測試進度更新。</li>
-                    <li>再新增一個檢視（可選 <strong>Board</strong> 並將 <strong>Group by</strong> 改為「所屬專案」，或使用 <strong>Filter</strong> 篩選出「狀態 ≠ 已完成」且「優先級 = 高」的待處理重點任務），模擬專案排程檢視。</li>
+                    <li><strong>第一層彙總（在「關鍵結果清單」追蹤底下行動任務進度）</strong>：
+                        <ul>
+                            <li>在「關鍵結果清單」新增欄位，屬性選 <strong>Rollup（彙總）</strong>，命名為「<strong>任務完成率</strong>」。</li>
+                            <li>設定 <strong>Relation</strong> 選「行動任務清單（Tasks）」、<strong>Property</strong> 選「任務狀態」、<strong>Calculate</strong> 選 <strong>Percent per group ➔ Complete（已完成百分比）</strong>。</li>
+                        </ul>
+                    </li>
+                    <li><strong>第二層彙總（在「目標主表」追蹤 Objective 整體進度）</strong>：
+                        <ul>
+                            <li>回到「目標主表（Objectives）」新增第一個 <strong>Rollup</strong> 欄位，命名為「<strong>KR 總數</strong>」：Relation 選「關鍵結果清單」、Property 選「關鍵結果」、Calculate 選 <strong>Count all（計算全部）</strong>。</li>
+                            <li>再新增第二個 <strong>Rollup</strong> 欄位，命名為「<strong>Objective 總達成率</strong>」：Relation 選「關鍵結果清單」、Property 選「KR 達成率(%)」、Calculate 選 <strong>Average（平均值）</strong>，並將顯示格式設為進度條（Bar）。</li>
+                            <li>觀察結果：<strong>O1 平均達成率約 64%</strong>，<strong>O2 平均達成率達 90%</strong>。</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>Step 5：建立 OKR 分組檢視、信心看板與每週 Check-in 檢視</h3>
+                <ol>
+                    <li><strong>建立「按目標分組檢視」</strong>：
+                        <ul>
+                            <li>在「關鍵結果清單」左上角點擊檢視名稱旁的 <span class="ex-code">+</span>，選擇 <strong>Table</strong>，命名為「<strong>各目標 KR 總覽</strong>」。</li>
+                            <li>點擊右上角 <span class="ex-code">•••</span> ➔ <strong>Group（分組）</strong> ➔ 選擇「<strong>所屬目標</strong>」，即可清楚看到 O1 與 O2 各自展開的 KR 與達成進度。</li>
+                        </ul>
+                    </li>
+                    <li><strong>建立「信心狀態看板（Board View）」</strong>：
+                        <ul>
+                            <li>再次點擊 <span class="ex-code">+</span> 新增檢視，版面選擇 <strong>Board（看板）</strong>，命名為「<strong>信心狀態看板</strong>」。</li>
+                            <li>在 <strong>Group by</strong> 選擇「<strong>信心狀態</strong>」，並於 <strong>Properties</strong> 開啟顯示「所屬目標」、「KR 達成率(%)」、「健康燈號」與「任務完成率」，嘗試將卡片拖拉至不同欄位。</li>
+                        </ul>
+                    </li>
+                    <li><strong>建立「每週 Check-in 聚焦檢視」</strong>：
+                        <ul>
+                            <li>新增一個 <strong>Table</strong> 檢視命名為「<strong>每週 Check-in 關注清單</strong>」，點擊 <strong>Filter（篩選）</strong> 設定條件：「<span class="ex-code">信心狀態 is 有風險</span>」或「<span class="ex-code">截止日期</span> 在本週／近期」，並依「截止日期」由近到遠排序（<strong>Sort</strong>），作為每週檢討會議優先討論清單。</li>
+                        </ul>
+                    </li>
                 </ol>
             </div>
         </section>
@@ -120,12 +302,12 @@
                 <div class="ex-q-card">
                     <div class="ex-q-header">
                         <span class="ex-q-num">Q1</span>
-                        <p class="ex-q-text">在專案排程中，將「截止日期（Due Date）」與「時程狀態 Formula」結合後，為何比單純只看「狀態（Status）」更容易及早發現延誤風險？</p>
+                        <p class="ex-q-text">在 Step 3 計算 KR1-2（「學員課後實作完成率從 40% 提升至 85%」）時，為什麼必須加入「起始數值（40）」來計算 <code>(目前 - 起始) ÷ (目標 - 起始)</code>，而不能直接用 <code>目前 ÷ 目標</code>？</p>
                     </div>
                     <details class="ex-ans-details">
                         <summary class="ex-ans-summary">查看參考答案</summary>
                         <div class="ex-ans-body">
-                            任務的「狀態」只反映當下執行階段（例如仍停留在「未開始」或「進行中」），無法直接看出是否逼近或超過期限；加入截止日期與 Formula 比對今日日期後，系統可主動標示「已逾期」或即將到期的項目，讓負責人在問題擴大前及早介入處理。
+                            因為 40% 是還沒啟動 OKR 前就已經存在的基準表現，不是本季努力的成果；若直接用 <code>60 ÷ 85 = 71%</code>，會讓人誤以為進度已超過七成，實際上從 40% 到 85% 總共需提升 45 個百分點，目前僅提升了 20 個百分點，真實達成率其實是 <code>20 ÷ 45 = 44%</code>，更能真實反映還需要投入的努力。
                         </div>
                     </details>
                 </div>
@@ -133,12 +315,25 @@
                 <div class="ex-q-card">
                     <div class="ex-q-header">
                         <span class="ex-q-num">Q2</span>
-                        <p class="ex-q-text">透過「專案主表」的 Rollup 看到各專案的任務數量與完成百分比後，當某個專案進度落後時，專案排程上可以採取哪些調整方式（例如重新分配優先級、拆解大任務或調整截止期限）？</p>
+                        <p class="ex-q-text">在 OKR 架構中，為什麼要將「關鍵結果（Key Results）」與「行動任務（Tasks）」拆成兩張關聯資料庫，而不是把所有工作事項直接當成 KR？</p>
                     </div>
                     <details class="ex-ans-details">
                         <summary class="ex-ans-summary">查看參考答案</summary>
                         <div class="ex-ans-body">
-                            當完成率偏低或剩餘任務過多時，可先將關鍵路徑上的任務調為「高」優先級、把範圍過大的任務拆分成較小且可快速交付的子任務，必要時與相關人員溝通調整里程碑或截止日期，並集中資源先處理阻塞進度的項目。
+                            <strong>Task 是「做完的動作」</strong>（產出 Output），例如錄製影片、設計清單；<strong>KR 則是「產生的改變與結果」</strong>（成效 Outcome），例如學員完成率提升至 85%。拆開管理能避免「任務全部打勾（任務完成率 100%），但 KR 指標卻沒達標」的盲點，提醒團隊在檢視時思考現有任務是否真的有效推動指標。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q3</span>
+                        <p class="ex-q-text">觀察 Step 4 彙總後的結果：O1 底下 KR1-1 達成率高達 83%，但 KR1-2 只有 44% 且標記為「有風險」，導致 O1 平均達成率被拉低至 64%。在每週 OKR Check-in 時應該如何解讀與調整？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            這代表「教材製作（產出端）」進度順利，但「學員實際完成率（成效端）」遇到瓶頸。在 Check-in 時不應只看平均分數而忽略紅黃燈項目，應將資源轉移到 KR1-2 底下的高優先級行動任務（例如加快推出操作示範短片與檢查清單），並追蹤下一週目前數值是否回升。
                         </div>
                     </details>
                 </div>
@@ -147,13 +342,13 @@
 
         <div class="ex-tip-box">
             <h3>💡 小提醒</h3>
-            <p>專案管理的核心不只是列出待辦，而是讓「任務關聯專案、日期對齊期限、進度可被彙總」。先做好 Relation 與 Rollup，再搭配看板與篩選檢視，就能清楚掌握整體排程與瓶頸！</p>
+            <p>完善的 OKR 系統包含三個核心習慣：<strong>1. 用起始值與目標值精準衡量增量</strong>（區分正向與反向指標）、<strong>2. 區分成果指標（KR）與執行動作（Tasks）</strong>、<strong>3. 每週固定透過 Check-in 檢視調整資源</strong>。把這個三層架構存成 Notion 模板，每一季都能一鍵複製沿用！</p>
         </div>
 
         <hr class="divider">
         <footer>
-            <span>© Designed and taught by Ka Ian · Last Modified: Monday, 30 Nov 2026</span>
-            <span><a href="notion_ex3.html" class="back-top" aria-label="回到頂端">↑</a></span>
+            <span>© Designed and taught by Ka Ian · 2026 Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="#top" class="back-top" aria-label="回到頂端">↑</a></span>
         </footer>
     </div>
 
