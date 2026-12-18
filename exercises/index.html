@@ -1,0 +1,3481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Microsoft Office 互動練習網（Word / Excel / PowerPoint）</title>
+  <link rel="stylesheet" href="exercises.css">
+</head>
+<body>
+
+<div class="container">
+  <main>
+    <header>
+      <h2>💻 Microsoft Office 互動練習網</h2>
+      <p id="dailyMotivation"></p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-pill">已答對：<span id="scoreCount">0</span></div>
+      <div class="stat-pill">連續答對：<span id="streakCount">0</span> 🔥</div>
+      <div class="stat-pill">總作答數：<span id="totalCount">0</span></div>
+    </div>
+
+    <div class="filter-panel">
+      <div class="filter-rows-wrap">
+        <div class="filter-row">
+          <span class="filter-title">軟件：</span>
+          <label class="type-check checked sw-word">
+            <input type="checkbox" class="sw-input" value="word" checked onchange="onFilterChange(this, 'sw')"> 📘 Word
+          </label>
+          <label class="type-check checked sw-excel">
+            <input type="checkbox" class="sw-input" value="excel" checked onchange="onFilterChange(this, 'sw')"> 📗 Excel
+          </label>
+          <label class="type-check checked sw-ppt">
+            <input type="checkbox" class="sw-input" value="ppt" checked onchange="onFilterChange(this, 'sw')"> 📙 PowerPoint
+          </label>
+        </div>
+        <div class="filter-row">
+          <span class="filter-title">題型：</span>
+          <label class="type-check checked" id="sheetTypeLabel">
+            <input type="checkbox" class="qt-input" value="sheet" checked onchange="onFilterChange(this, 'qt')"> 操作題
+          </label>
+          <label class="type-check checked">
+            <input type="checkbox" class="qt-input" value="mcq" checked onchange="onFilterChange(this, 'qt')"> 選擇題
+          </label>
+          <label class="type-check checked">
+            <input type="checkbox" class="qt-input" value="fill" checked onchange="onFilterChange(this, 'qt')"> 填充題
+          </label>
+        </div>
+      </div>
+      <button type="button" class="btn-cheatsheet" onclick="openCheatsheetModal()" title="開啟函數速查卡溫習">
+        <span class="cs-icon">📖</span>
+        <span>速查</span>
+      </button>
+    </div>
+
+    <div class="progress-bar-box" id="progressBox">
+      <div class="prog-title">📚 本次學習進度：</div>
+      <div class="prog-tags" id="progressTags">尚未開始作答</div>
+    </div>
+
+    <div class="completion-banner" id="completionBanner"></div>
+
+    <div class="card">
+      <div class="badge-row">
+        <div class="badge" id="swBadge">軟件</div>
+        <div class="badge" id="qBadge">題型</div>
+      </div>
+      <div class="mission">
+        <div class="mission-text" id="missionText"></div>
+        <button type="button" class="btn-report" onclick="openReportModal()">🚩 報錯</button>
+      </div>
+      <div id="questionArea"></div>
+
+      <div class="actions">
+        <button class="action-btn btn-check" onclick="checkAnswer()">✅ 檢查答案</button>
+        <button class="action-btn btn-hint" onclick="showHint()">💡 查看提示</button>
+        <button class="action-btn btn-next" id="nextBtn" style="display: none;" onclick="generateQuestion()">🎲 隨機下一題</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 Ka Ian · Last Modified: Friday, 18 Dec 2026
+  </footer>
+</div>
+
+<script>
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  // 將全形字元（字母、數字、常見符號與全形空白）轉換為半形
+  function toHalfWidth(str) {
+    if (!str) return "";
+    return str
+      .replace(/　/g, " ")
+      .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  }
+  const normFormula = (str) => toHalfWidth(str).replace(/\s+/g, "").replace(/[“”]/g, '"').replace(/\$/g, "").toUpperCase();
+  function normFormulaCaseSensitive(str) {
+    const cleaned = toHalfWidth(String(str || "")).replace(/\s+/g, "").replace(/[“”]/g, '"').replace(/\$/g, "");
+    // Split by quoted string literals so string case is preserved, while outside text is uppercased
+    const parts = cleaned.split(/("[^"]*")/g);
+    return parts.map((part, idx) => (idx % 2 === 1 ? part : part.toUpperCase())).join("");
+  }
+
+  const items = ["電腦", "電話", "平板電腦", "珍珠奶茶", "葡式蛋撻", "三明治"];
+  const students = ["小明", "嘉怡", "志豪", "美玲", "俊傑", "思穎", "子軒", "凱晴"];
+  const payMethods = ["Mpay", "Cash", "BoC"];
+
+// 1. 觀念選擇題（25 題）
+  const mcqBank = [
+    {
+      id: "mcq1",
+      q: "在 Excel 中輸入公式或函數時，第一個字元必須輸入哪一個符號？",
+      options: ["=（等號）", "+（加號）", "#（井號）", "$（貨幣符號）"],
+      answer: "=（等號）",
+      hint: "若未輸入等號，Excel 只會將內容視為一般文字。",
+      explain: "所有 Excel 公式皆須以「=」開頭，系統才會執行運算。"
+    },
+    {
+      id: "mcq2",
+      q: "下列哪一項是 Excel 運算符號的正確執行順序？",
+      options: [
+        "參照運算符號 > 算術運算符號 > 文字運算符號 > 比較運算符號",
+        "算術運算符號 > 比較運算符號 > 參照運算符號 > 文字運算符號",
+        "比較運算符號 > 算術運算符號 > 參照運算符號 > 文字運算符號",
+        "由左至右依序執行，沒有先後順序"
+      ],
+      answer: "參照運算符號 > 算術運算符號 > 文字運算符號 > 比較運算符號",
+      hint: "冒號、逗號等參照運算符號的優先度最高。",
+      explain: "正確順序為：參照運算符號 > 算術運算符號 > 文字運算符號 > 比較運算符號。"
+    },
+    {
+      id: "mcq3",
+      q: "撰寫 VLOOKUP 公式時，鎖定對照表範圍（例如 $A$2:$B$10）中的「$」符號代表什麼意思？",
+      options: ["絕對參照（複製公式時範圍不會偏移）", "將數字轉換為美元格式", "將儲存格文字設為粗體", "隱藏公式內容"],
+      answer: "絕對參照（複製公式時範圍不會偏移）",
+      hint: "選取位址後按下 F4 鍵即可快速切換。",
+      explain: "「$」為絕對參照符號，可鎖定欄或列，避免複製公式時參照範圍跑位。"
+    },
+    {
+      id: "mcq4",
+      q: "若要計算某個儲存格範圍內「不為空」的儲存格數量（包含文字、數字與錯誤值），應使用哪一個函數？",
+      options: ["COUNTA", "COUNTIF", "SUM", "RANK.EQ"],
+      answer: "COUNTA",
+      hint: "A 代表 All（全部非空儲存格）。",
+      explain: "COUNTA() 用於計算範圍內所有非空白儲存格的數量。"
+    },
+    {
+      id: "mcq5",
+      q: "若要計算符合指定條件（例如付款方式為 Mpay）的儲存格數目，應使用哪一個函數？",
+      options: ["COUNTIF", "COUNTA", "IF", "VLOOKUP"],
+      answer: "COUNTIF",
+      hint: "結合了「計數（COUNT）」與「條件（IF）」。",
+      explain: "COUNTIF(範圍, 準則) 用於統計符合條件的儲存格數量。"
+    },
+    {
+      id: "mcq6",
+      q: "在 RANK.EQ(Number, Ref, Order) 函數中，若 Order 填寫 0 或省略不寫，代表什麼排序方式？",
+      options: ["由大到小排序（數值越大排名越前）", "由小到大排序（數值越小排名越前）", "依筆劃排序", "隨機排序"],
+      answer: "由大到小排序（數值越大排名越前）",
+      hint: "一般成績排名時，高分通常排第 1 名。",
+      explain: "Order 為 0 或不寫時為由大到小排序；非 0（例如 1）則為由小到大排序。"
+    },
+    {
+      id: "mcq7",
+      q: "使用 VLOOKUP 進行「完全符合的精確比對」時，最後一個參數應填寫什麼？",
+      options: ["0 或 FALSE", "1 或 TRUE", "EXACT", "留空不填"],
+      answer: "0 或 FALSE",
+      hint: "查詢訂單號或產品代號時通常使用精確比對。",
+      explain: "第 4 個參數填寫 0 或 FALSE 代表完全符合；1 或 TRUE 代表大約符合。"
+    },
+    {
+      id: "mcq8",
+      q: "哪一個函數可以自動傳回目前日期，且每次開啟活頁簿時都會自動更新為當天日期？",
+      options: ["TODAY()", "YEAR()", "MONTH()", "DAY()"],
+      answer: "TODAY()",
+      hint: "括號內不需填寫任何參數。",
+      explain: "=TODAY() 會自動顯示目前的系統日期。"
+    },
+    {
+      id: "mcq9",
+      q: "若想從 A1 的日期（例如 2025/06/15）中單獨取出「年份」2025，應使用哪一個公式？",
+      options: ["=YEAR(A1)", "=MONTH(A1)", "=DAY(A1)", "=TODAY(A1)"],
+      answer: "=YEAR(A1)",
+      hint: "英文「年份」對應哪一個函數名稱？",
+      explain: "YEAR() 會傳回特定日期的年份，MONTH() 傳回月份，DAY() 傳回日子。"
+    },
+    {
+      id: "mcq10",
+      q: "下列哪一個函數屬於邏輯函數，可根據條件成立與否回傳不同結果？",
+      options: ["IF", "SUM", "COUNTA", "RANK.EQ"],
+      answer: "IF",
+      hint: "語法包含 Logical_test、Value_if_true 與 Value_if_false。",
+      explain: "IF 函數會依據條件判斷結果，成立時回傳第一個值，不成立時回傳第二個值。"
+    },
+    {
+      id: "mcq11",
+      q: "當輸入一長串數字後，儲存格突然顯示「#######」，最可能的原因與解決方法為何？",
+      options: ["欄寬不足，將欄寬拉寬或在欄邊雙擊即可", "公式語法錯誤，必須重新輸入", "儲存格已損毀，需重新建立工作表", "數字超過 Excel 最大上限"],
+      answer: "欄寬不足，將欄寬拉寬或在欄邊雙擊即可",
+      hint: "這不是錯誤，只是畫面空間不夠顯示。",
+      explain: "數值或日期超過欄寬時會顯示「#」號，只要加寬該欄即可正常顯示。"
+    },
+    {
+      id: "mcq12",
+      q: "想在 Excel 中將兩段文字（例如「澳門」與「特別行政區」）連結成一段連續文字，應使用哪個運算符號？",
+      options: ["&（連結符號）", "+（加號）", ":（冒號）", ",（逗號）"],
+      answer: "&（連結符號）",
+      hint: "公式範例：=\"澳門\"&\"特別行政區\"。",
+      explain: "Excel 使用文字運算符號「&」來串接兩個值或文字字串。"
+    },
+    {
+      id: "mcq13",
+      q: "在輸入電話號碼或訂單編號（如「001」）時，若想保留開頭的 0 不被自動消去，應先將儲存格設為何種格式？",
+      options: ["文字", "數值", "貨幣", "通用格式"],
+      answer: "文字",
+      hint: "這類資料通常不會拿來進行數學加減。",
+      explain: "設為「文字」格式後，Excel 會將內容視為純文字並完整保留開頭的 0。"
+    },
+    {
+      id: "mcq14",
+      q: "在公式中，「B2:C4」與「B2,C4」這兩種寫法有什麼差別？",
+      options: [
+        "B2:C4 代表連續矩形範圍；B2,C4 代表只選取這兩個儲存格",
+        "B2:C4 代表只選取兩個儲存格；B2,C4 代表連續範圍",
+        "兩者完全相同，沒有任何差別",
+        "B2,C4 用於減法計算，B2:C4 用於加法"
+      ],
+      answer: "B2:C4 代表連續矩形範圍；B2,C4 代表只選取這兩個儲存格",
+      hint: "冒號是「連續範圍」，逗號是「聯集（分開選取）」。",
+      explain: "「:」代表連續範圍（B2 至 C4 共 6 格），「,」則代表分開選取個別儲存格。"
+    },
+    {
+      id: "mcq15",
+      q: "若想同時選取兩個「不相鄰」的工作表（例如工作表 1 與工作表 3），應按住哪一個鍵再點擊頁次標籤？",
+      options: ["Ctrl 鍵", "Shift 鍵", "Alt 鍵", "Tab 鍵"],
+      answer: "Ctrl 鍵",
+      hint: "Shift 用於選取連續的項目，不相鄰的項目用另一個常見按鍵。",
+      explain: "選取相鄰工作表按住 Shift 鍵；選取不相鄰工作表則按住 Ctrl 鍵。"
+    },
+    {
+      id: "mcq16",
+      q: "在單一儲存格中計算時，使用「$B$2:$B$6」與「B2:B6」的計算結果有何不同？",
+      options: ["完全相同，差別僅在於未來複製公式時範圍會不會移動", "加上 $ 結果會自動乘以 100", "沒加 $ 會出現 #VALUE! 錯誤", "加上 $ 會變成文字格式"],
+      answer: "完全相同，差別僅在於未來複製公式時範圍會不會移動",
+      hint: "絕對參照影響的是「拖曳複製公式」時的行為。",
+      explain: "在原格計算時結果相同；加上「$」是為了避免複製公式時參照範圍偏移。"
+    },
+    {
+      id: "mcq17",
+      q: "公式「=(10-3)^2」在 Excel 中計算出的結果為何？",
+      options: ["49", "14", "1", "100"],
+      answer: "49",
+      hint: "「^」代表次方（乘冪），且括號內優先計算。",
+      explain: "先計算括號內的 10-3=7，再計算 7 的 2 次方（7^2），結果為 49。"
+    },
+    {
+      id: "mcq18",
+      q: "若想建立顯示「不同產品價格」的直條圖，而「產品」與「價格」兩欄並不相鄰，選取資料時需要按住哪一個鍵？",
+      options: ["Ctrl 鍵", "Shift 鍵", "F4 鍵", "Esc 鍵"],
+      answer: "Ctrl 鍵",
+      hint: "選取不相鄰的多個欄位時必備的快捷鍵。",
+      explain: "選取多於一欄且不相鄰的圖表資料時，需按住鍵盤上的「Ctrl」鍵再拖曳第二欄。"
+    },
+    {
+      id: "mcq19",
+      q: "在 Excel 中，如果想讓金額大於 400 的儲存格自動變成「淺紅色填滿與深紅色文字」，應使用哪一項功能？",
+      options: ["常用 → 條件格式設定", "插入 → 推薦的圖表", "常用 → 跨欄置中", "資料 → 格式化為表格"],
+      answer: "常用 → 條件格式設定",
+      hint: "屬於視覺化醒目提示的功能。",
+      explain: "「條件格式設定」可根據大於、小於、等於等條件，自動套用醒目提示樣式。"
+    },
+    {
+      id: "mcq20",
+      q: "關於「RANK」與「RANK.EQ」兩個函數的敘述，下列何者正確？",
+      options: [
+        "兩者功能與語法完全相同，RANK.EQ 為較新版本的推薦寫法",
+        "RANK 只能由大到小排，RANK.EQ 只能由小到大排",
+        "RANK.EQ 無法處理有相同分數的資料",
+        "RANK.EQ 需要付費才能使用"
+      ],
+      answer: "兩者功能與語法完全相同，RANK.EQ 為較新版本的推薦寫法",
+      hint: "EQ 代表 Equal（同分給予相同排名）。",
+      explain: "RANK 為舊版相容函數，RANK.EQ 為 Excel 2010 起推出的新版函數，兩者結果相同。"
+    },
+    {
+      id: "mcq21",
+      q: "下列哪一種檔案格式是「逗號分隔值」的純文字格式，常用於跨系統交換數據？",
+      options: [".csv", ".xlsx", ".ods", ".pptx"],
+      answer: ".csv",
+      hint: "英文為 Comma-Separated Values。",
+      explain: "Excel 支援多種格式：.xlsx 為活頁簿、.csv 為逗號分隔值、.txt 為純文字、.ods 為 OpenDocument。"
+    },
+    {
+      id: "mcq22",
+      q: "在 VLOOKUP 公式中，若想查詢「大約符合」（例如依價格區間判斷價格等級 Cheap / Normal / Expensive），最後一個參數應填寫什麼？",
+      options: ["1 或 TRUE", "0 或 FALSE", "EXACT", "APPROX"],
+      answer: "1 或 TRUE",
+      hint: "與「完全符合（0/FALSE）」相反。",
+      explain: "VLOOKUP 最後一個參數填 1/TRUE 代表大約符合（區間比對），填 0/FALSE 代表完全符合。"
+    },
+    {
+      id: "mcq23",
+      q: "如果在 Excel 公式中直接寫入「=TODAY()+2」，假設今天是 2025/1/1，結果會顯示什麼？",
+      options: ["2025/1/3", "2025/3/1", "2027/1/1", "#VALUE! 錯誤"],
+      answer: "2025/1/3",
+      hint: "Excel 中日期是以「天」為單位的序號。",
+      explain: "日期在 Excel 裡屬於可計算的數值，加 2 代表往後加 2 天，故結果為 2025/1/3。"
+    },
+    {
+      id: "mcq24",
+      q: "想在「複製工作表」時保留原本的工作表不動，在「移動或複製」視窗中必須勾選哪一個選項？",
+      options: ["建立複本", "保護工作表", "隱藏", "選取所有工作表"],
+      answer: "建立複本",
+      hint: "若未勾選，只會把原本的工作表移走。",
+      explain: "只有在需要複製時才需要勾選「建立複本」，否則只會執行移動操作。"
+    },
+    {
+      id: "mcq25",
+      q: "在儲存格 C3 中輸入「=D4*E4」後，若將 C3 的公式「複製」並貼上到其他儲存格，實際上會複製什麼？",
+      options: ["相應的公式及其位址參照關係", "只有計算出來的最終數字結果", "只有 D4 的數值", "儲存格的背景顏色，不含公式"],
+      answer: "相應的公式及其位址參照關係",
+      hint: "若只想貼上數字結果，必須使用「選擇性貼上 → 值」。",
+      explain: "一般複製貼上公式時，不會把靜態結果複製過去，而是複製公式與相對參照關係。"
+    },
+    {
+      id: "mcq26",
+      q: "在 Excel 中，若想在輸入公式時快速將「B2」鎖定為絕對參照「$B$2」，應使用哪一個功能鍵（電腦版）？",
+      options: ["F4", "F1", "F2", "F12"],
+      answer: "F4",
+      hint: "在模擬練習網頁的符號列中也有這個同名按鈕。",
+      explain: "在 Excel 公式列中將游標停在座標上並按 F4，即可循環切換相對、絕對與混合參照。"
+    },
+    {
+      id: "mcq27",
+      q: "在 Excel 中，哪一個錯誤值通常代表「公式裡除以 0 或空白儲存格」？",
+      options: ["#DIV/0!", "#NAME?", "#REF!", "#VALUE!"],
+      answer: "#DIV/0!",
+      hint: "DIV 代表 Division（除法）。",
+      explain: "當除數為 0 或空白儲存格時，Excel 會顯示 #DIV/0! 錯誤。"
+    },
+    {
+      id: "mcq28",
+      q: "在 Excel 中，當輸入的函數名稱拼錯（例如把 SUM 打成 SMM）時，最可能出現哪一種錯誤訊息？",
+      options: ["#NAME?", "#DIV/0!", "#N/A", "#######"],
+      answer: "#NAME?",
+      hint: "代表系統看不懂這個「名稱」。",
+      explain: "拼錯函數名稱或文字未加上雙引號時，通常會出現 #NAME? 錯誤。"
+    },
+    {
+      id: "mcq30",
+      q: "在 Excel 中，若將某張工作表的「標題列」設定在捲動時固定不動，應使用哪一項功能？",
+      options: ["檢視 → 凍結窗格", "常用 → 跨欄置中", "資料 → 篩選", "版面配置 → 列印標題"],
+      answer: "檢視 → 凍結窗格",
+      hint: "位於「檢視」頁籤中，可選擇凍結頂端列或首欄。",
+      explain: "「凍結窗格」能讓標題列在向下捲動檢視大量資料時保持可見。"
+    },
+    {
+      id: "mcq31",
+      q: "在 Excel 中，想要同時計算一個範圍內「多個數字的平均值」，應使用哪一個函數？",
+      options: ["AVERAGE", "SUM", "COUNTA", "MAX"],
+      answer: "AVERAGE",
+      hint: "英文「平均」。",
+      explain: "AVERAGE(範圍) 會加總範圍內的數值並除以數值個數。"
+    },
+    {
+      id: "mcq32",
+      q: "若想在 Excel 成績表中快速找出「全班最高分」，應使用哪一個函數？",
+      options: ["MAX", "MIN", "RANK.EQ", "COUNTIF"],
+      answer: "MAX",
+      hint: "Maximum 的前三個字母。",
+      explain: "MAX(範圍) 會傳回數列中的最大值；MIN(範圍) 則傳回最小值。"
+    },
+    {
+      id: "mcq33",
+      q: "在 Excel 中，若希望把「A1 儲存格的文字與數字」在顯示時加上千分位逗號與貨幣符號，而不改變原本的數值內容，應調整什麼？",
+      options: ["儲存格數值格式（如貨幣或會計專用）", "手動在數字前面打 $ 符號", "用文字函數轉換", "調整欄寬"],
+      answer: "儲存格數值格式（如貨幣或會計專用）",
+      hint: "手動輸入符號可能會讓數字變成無法計算的文字。",
+      explain: "透過「數值格式」可以美化顯示方式，同時保留儲存格原本可運算的數值。"
+    },
+    {
+      id: "mcq34",
+      q: "在 Excel 中，若想讓公式「=IF(B2>=60,\"及格\",\"不及格\")」在 B2 為 60 時回傳什麼結果？",
+      options: ["及格", "不及格", "60", "FALSE"],
+      answer: "及格",
+      hint: "注意比較符號是 >=（大於或等於）。",
+      explain: "60 >= 60 條件成立（TRUE），因此回傳第一個結果「及格」。"
+    },
+    {
+      id: "mcq35",
+      q: "在 Excel 圖表中，如果想要比較「各項目佔整體的百分比構成」，最適合使用哪一種圖表？",
+      options: ["圓形圖", "折線圖", "散佈圖", "雷達圖"],
+      answer: "圓形圖",
+      hint: "像切蛋糕一樣呈現比例。",
+      explain: "圓形圖適合展示單一數列中各部分佔總和的比例關係。"
+    }
+  ];
+
+  
+// 2. 函數名稱填充題（25 題）
+  const fillBank = [
+    {
+      id: "fill1",
+      desc: "欲計算 <b>A1 至 A10</b> 所有數值的<b>總和</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(A1:A10)", answer: "SUM",
+      hint: "共 3 個英文字母，代表加總。",
+      explain: "=SUM(A1:A10) 用於計算範圍內數值的總和。"
+    },
+    {
+      id: "fill2",
+      desc: "欲在儲存格自動顯示<b>目前日期</b>（括號內不需填寫參數），請填寫函數名稱：",
+      prefix: "=", suffix: "()", answer: "TODAY",
+      hint: "英文「今天」。",
+      explain: "=TODAY() 會傳回目前日期，每次開啟活頁簿皆會自動更新。"
+    },
+    {
+      id: "fill3",
+      desc: "欲取出 <b>B2</b> 特定日期中的<b>年份</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(B2)", answer: "YEAR",
+      hint: "英文「年」。",
+      explain: "=YEAR(B2) 會傳回日期中的年份。"
+    },
+    {
+      id: "fill4",
+      desc: "欲取出 <b>B2</b> 特定日期中的<b>月份</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(B2)", answer: "MONTH",
+      hint: "英文「月」。",
+      explain: "=MONTH(B2) 會傳回日期中的月份。"
+    },
+    {
+      id: "fill5",
+      desc: "欲取出 <b>B2</b> 特定日期中的<b>日子（幾號）</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(B2)", answer: "DAY",
+      hint: "英文「日」。",
+      explain: "=DAY(B2) 會傳回日期中的日子。"
+    },
+    {
+      id: "fill6",
+      desc: "欲計算 <b>A2 至 A10</b> 範圍內<b>不為空白</b>的儲存格數量，請填寫函數名稱：",
+      prefix: "=", suffix: "(A2:A10)", answer: "COUNTA",
+      hint: "共 6 個英文字母，代表計算所有非空儲存格。",
+      explain: "=COUNTA(A2:A10) 會計算範圍內包含任何類型資訊的儲存格數量。"
+    },
+    {
+      id: "fill7",
+      desc: "欲計算 <b>C2 至 C8</b> 中等於 <b>\"Mpay\"</b> 的儲存格數量，請填寫函數名稱：",
+      prefix: "=", suffix: '(C2:C8,"Mpay")', answer: "COUNTIF",
+      hint: "COUNT 加上條件 IF。",
+      explain: "=COUNTIF(C2:C8,\"Mpay\") 用於計算符合準則的儲存格數目。"
+    },
+    {
+      id: "fill8",
+      desc: "若 <b>B2</b> 大於或等於 60 顯示「及格」，否則顯示「不及格」，請填寫函數名稱：",
+      prefix: "=", suffix: '(B2>=60,"及格","不及格")', answer: "IF",
+      hint: "僅有 2 個英文字母。",
+      explain: "IF 函數依據邏輯條件回傳對應值。"
+    },
+    {
+      id: "fill9",
+      desc: "根據 <b>D2</b> 的查詢項目，在表格 <b>$A$2:$B$10</b> 查找第 2 欄的精確結果，請填寫函數名稱：",
+      prefix: "=", suffix: "(D2,$A$2:$B$10,2,FALSE)", answer: "VLOOKUP",
+      hint: "V 代表垂直（Vertical），加上 Lookup。",
+      explain: "VLOOKUP 用於在垂直表格中查閱並傳回對應欄位值。"
+    },
+    {
+      id: "fill10",
+      desc: "欲計算 <b>B2</b> 在數列範圍 <b>$B$2:$B$6</b> 中的<b>排名</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(B2,$B$2:$B$6,0)", answer: ["RANK.EQ", "RANK"],
+      hint: "可使用舊版的 RANK 或新版 RANK.EQ。",
+      explain: "RANK.EQ(Number, Ref, Order) 與 RANK 功能相同，皆可傳回數字在數列中的排名。"
+    },
+    {
+      id: "fill11",
+      desc: "思考應用：欲自動取得<b>「今年」是西元幾年</b>，可搭配 TODAY() 使用哪一個函數？",
+      prefix: "=", suffix: "(TODAY())", answer: "YEAR",
+      hint: "先用 TODAY() 取得今天日期，再用某函數取出「年」。",
+      explain: "=YEAR(TODAY()) 會先抓取今日日期，再取出其中的年份。"
+    },
+    {
+      id: "fill12",
+      desc: "思考應用：欲統計班上<b>有填寫姓名</b>（非空白）的學生總人數，應使用哪一個函數？",
+      prefix: "=", suffix: "(A2:A35)", answer: "COUNTA",
+      hint: "姓名屬於文字，要計算所有非空儲存格數量。",
+      explain: "COUNTA 可計算包含文字在內的所有非空白儲存格數量。"
+    },
+    {
+      id: "fill13",
+      desc: "思考應用：欲統計成績表 <b>D2:D40</b> 中分數大於或等於 <b>60</b> 的<b>人數</b>，請填寫函數名稱：",
+      prefix: "=", suffix: '(D2:D40,">=60")', answer: "COUNTIF",
+      hint: "需要同時「計算數量」並「符合條件」。",
+      explain: "COUNTIF 支援如 \">=60\" 的條件字串，用來計算符合門檻的儲存格數目。"
+    },
+    {
+      id: "fill14",
+      desc: "思考應用：若銷售額 <b>C2</b> 超過 10000 就標示「達標」，否則標示「未達標」，請填寫函數名稱：",
+      prefix: "=", suffix: '(C2>10000,"達標","未達標")', answer: "IF",
+      hint: "邏輯判斷函數。",
+      explain: "IF 函數根據單一條件真假來回傳不同的文字或數值結果。"
+    },
+    {
+      id: "fill15",
+      desc: "思考應用：欲計算 <b>F3 至 F15</b> 連續 13 筆訂單總價的<b>加總</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(F3:F15)", answer: "SUM",
+      hint: "最基礎的加總函數。",
+      explain: "=SUM(F3:F15) 比手動相加每個儲存格更快速且不易出錯。"
+    },
+    {
+      id: "fill16",
+      desc: "思考應用：短跑比賽中秒數越少代表名次越前（由小到大排序），故 Order 填 1。請填寫排名函數名稱：",
+      prefix: "=", suffix: "(C2,$C$2:$C$8,1)", answer: ["RANK.EQ", "RANK"],
+      hint: "Order 填非 0 值時，RANK 與 RANK.EQ 皆會由小到大排名。",
+      explain: "RANK.EQ 或 RANK 的第三個參數填 1（非 0）時，會採用由小到大的升冪排名。"
+    },
+    {
+      id: "fill17",
+      desc: "思考應用：欲根據商品單價 <b>D2</b> 在價格區間表 <b>$A$13:$B$17</b> 查找對應價格等級（大約符合填 TRUE），請填寫函數名稱：",
+      prefix: "=", suffix: "(D2,$A$13:$B$17,2,TRUE)", answer: "VLOOKUP",
+      hint: "垂直查找函數。",
+      explain: "VLOOKUP 第四個參數填 TRUE 或 1 時，可進行區間大約比對。"
+    },
+    {
+      id: "fill18",
+      desc: "思考應用：若想檢查今天是不是 <b>12 月</b>，需先取出目前日期的月份，請填寫函數名稱：",
+      prefix: "=", suffix: "(TODAY())", answer: "MONTH",
+      hint: "取出「月份」的函數。",
+      explain: "=MONTH(TODAY()) 會回傳目前日期所在的月份數字（1～12）。"
+    },
+    {
+      id: "fill19",
+      desc: "思考應用：欲自動顯示<b>後天</b>的日期（今天日期加 2 天），請填寫缺少的函數名稱：",
+      prefix: "=", suffix: "()+2", answer: "TODAY",
+      hint: "不需要填參數的日期函數。",
+      explain: "=TODAY()+2 會以目前日期序號加 2，得到後天的日期。"
+    },
+    {
+      id: "fill20",
+      desc: "思考應用：欲統計付款方式欄位 <b>C2:C20</b> 中使用「<b>Cash</b>」付款的總筆數，請填寫函數名稱：",
+      prefix: "=", suffix: '(C2:C20,"Cash")', answer: "COUNTIF",
+      hint: "條件計數函數。",
+      explain: "COUNTIF(範圍, \"Cash\") 可快速算出特定付款方式的出現次數。"
+    },
+    {
+      id: "fill21",
+      desc: "思考應用：若欲從訂單日期 <b>B5</b>（例如 2025/12/25）中單獨取出「<b>25</b>」，請填寫函數名稱：",
+      prefix: "=", suffix: "(B5)", answer: "DAY",
+      hint: "取出「日子」的函數。",
+      explain: "DAY() 會傳回特定日期中的日子（1～31）。"
+    },
+    {
+      id: "fill22",
+      desc: "思考應用：若欲將不相鄰的 <b>A1:A5</b> 與 <b>C1:C5</b> 兩組數字全部加總，請填寫函數名稱：",
+      prefix: "=", suffix: "(A1:A5,C1:C5)", answer: "SUM",
+      hint: "利用逗號分隔多個範圍進行加總。",
+      explain: "SUM 函數支援用逗號放入多個儲存格範圍並一併加總。"
+    },
+    {
+      id: "fill23",
+      desc: "思考應用：若 <b>E2</b> 的數值「不等於（<>）」空白 \"\"，就顯示「已填寫」，否則顯示「未填寫」：",
+      prefix: "=", suffix: '(E2<>"","已填寫","未填寫")', answer: "IF",
+      hint: "搭配比較運算符號 <> 的邏輯判斷。",
+      explain: "IF 常與 =、>、<、>=、<=、<> 等比較運算符號搭配使用。"
+    },
+    {
+      id: "fill24",
+      desc: "思考應用：欲計算問卷回饋欄位 <b>B2:B50</b> 中共有幾個人<b>有留下意見</b>（排除空白格），請填寫函數名稱：",
+      prefix: "=", suffix: "(B2:B50)", answer: "COUNTA",
+      hint: "計算非空白儲存格。",
+      explain: "COUNTA 會略過完全空白的儲存格，統計有輸入任何內容的筆數。"
+    },
+    {
+      id: "fill25",
+      desc: "思考應用：使用學號 <b>A2</b> 到另一張學生名單表 <b>$A$2:$C$40</b> 中完全符合查找第 3 欄的聯絡電話，請填寫函數名稱：",
+      prefix: "=", suffix: "(A2,$A$2:$C$40,3,0)", answer: "VLOOKUP",
+      hint: "第 4 參數為 0 代表精確比對。",
+      explain: "VLOOKUP(查詢值, 對照表, 欄序號, 0) 是最實用的跨欄資料查詢工具。"
+    },
+    {
+      id: "fill26",
+      desc: "思考應用：欲計算 <b>A1 至 A10</b> 範圍內的<b>平均值</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(A1:A10)", answer: "AVERAGE",
+      hint: "英文「平均」（7 個字母）。",
+      explain: "=AVERAGE(A1:A10) 用於計算範圍內數值的平均值。"
+    },
+    {
+      id: "fill27",
+      desc: "思考應用：欲找出 <b>B2 至 B20</b> 中的<b>最大值</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(B2:B20)", answer: "MAX",
+      hint: "Maximum 的簡寫（3 個字母）。",
+      explain: "=MAX(B2:B20) 會傳回範圍內的最高數值。"
+    },
+    {
+      id: "fill28",
+      desc: "思考應用：欲找出 <b>B2 至 B20</b> 中的<b>最小值</b>，請填寫函數名稱：",
+      prefix: "=", suffix: "(B2:B20)", answer: "MIN",
+      hint: "Minimum 的簡寫（3 個字母）。",
+      explain: "=MIN(B2:B20) 會傳回範圍內的最低數值。"
+    },
+    {
+      id: "fill29",
+      desc: "思考應用：欲計算 <b>A2 至 A15</b> 中「<b>僅包含數字</b>」的儲存格數量，請填寫函數名稱：",
+      prefix: "=", suffix: "(A2:A15)", answer: "COUNT",
+      hint: "比 COUNTA 少一個字母 A。",
+      explain: "COUNT 只計算數值儲存格；COUNTA 則計算所有非空白儲存格。"
+    },
+    {
+      id: "fill30",
+      desc: "思考應用：Excel 活頁簿的預設副檔名是什麼？（請填寫 4 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "XLSX",
+      hint: "由舊版 .xls 加上 x 演變而來。",
+      explain: ".xlsx 是 Excel 預設的活頁簿檔案格式。"
+    },
+    {
+      id: "fill31",
+      desc: "思考應用：常用的「逗號分隔值」純文字資料交換格式副檔名是什麼？（3 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "CSV",
+      hint: "Comma-Separated Values。",
+      explain: ".csv 廣泛用於系統間的表格資料匯入與匯出。"
+    },
+    {
+      id: "fill32",
+      desc: "思考應用：若欲把兩組公式中的儲存格座標「鎖定列與欄」（絕對參照），應在座標前加上什麼單一符號？",
+      prefix: "", suffix: "A1", answer: "$",
+      hint: "貨幣符號。",
+      explain: "在欄名與列號前加上「$」即可鎖定該參照位置。"
+    },
+    {
+      id: "fill33",
+      desc: "思考應用：在 Excel 中，要將文字「A」與文字「B」串接成「AB」，應使用哪一個單一運算符號？",
+      prefix: '"A" ', suffix: ' "B"', answer: "&",
+      hint: "文字連結符號（Shift + 7）。",
+      explain: "Excel 使用「&」運算符號來連結文字字串。"
+    },
+    {
+      id: "fill34",
+      desc: "思考應用：在 VLOOKUP 函數中，若要進行「完全符合」的精確比對，第 4 個參數可填寫 0 或哪一個英文布林值？",
+      prefix: "=VLOOKUP(D2,$A$2:$B$5,2,", suffix: ")", answer: "FALSE",
+      hint: "5 個英文字母，代表「否／假」。",
+      explain: "VLOOKUP 第四個參數填 FALSE 或 0 代表完全符合。"
+    },
+    {
+      id: "fill35",
+      desc: "思考應用：在 VLOOKUP 函數中，若要進行「大約符合」的區間比對，第 4 個參數可填寫 1 或哪一個英文布林值？",
+      prefix: "=VLOOKUP(D2,$A$2:$B$5,2,", suffix: ")", answer: "TRUE",
+      hint: "4 個英文字母，代表「是／真」。",
+      explain: "VLOOKUP 第四個參數填 TRUE 或 1 代表大約符合。"
+    }
+  ];
+
+  
+// 3. 操作題產生器（全部 10 個教學函數，多元生活場景：商品金額、房價、交通時間、訂單付款、成績與日期）
+  const houseDistricts = ["氹仔區", "半島區", "路環區", "高士德", "新口岸", "筷子基"];
+  const commuteRoutes = ["巴士 26A", "輕軌", "步行", "電單車", "渡輪", "的士"];
+  const busRoutes = ["MT4", "26A", "33", "AP1", "102X"];
+
+  const sheetGenerators = {
+    SUM: () => {
+      const scenario = pick(["item", "house", "commute"]);
+      const count = randInt(3, 4);
+      const lastRow = count + 1;
+      const targetRow = count + 2;
+
+      if (scenario === "house") {
+        const chosen = shuffle(houseDistricts).slice(0, count);
+        const rows = [["地區", "租金 (千)"]];
+        let sum = 0;
+        chosen.forEach(d => {
+          const val = randInt(6, 18);
+          sum += val;
+          rows.push([d, val]);
+        });
+        rows.push(["總計", ""]);
+        return {
+          fnName: "SUM",
+          tooltip: "SUM(範圍) — 計算指定儲存格範圍內數值的總和",
+          mission: `請在綠色儲存格 <b>B${targetRow}</b> 使用 <code>SUM</code> 函數，計算各區房屋租金 <b>B2:B${lastRow}</b> 的總和（單位：千）。`,
+          headers: ["A", "B"], rows, target: `B${targetRow}`, expectedVal: sum,
+          hint: `=SUM(B2:B${lastRow}) 或 =SUM($B$2:$B$${lastRow})`,
+          validate: (f) => f === `=SUM(B2:B${lastRow})`
+        };
+      }
+
+      if (scenario === "commute") {
+        const chosen = shuffle(commuteRoutes).slice(0, count);
+        const rows = [["交通方式", "耗時 (分鐘)"]];
+        let sum = 0;
+        chosen.forEach(r => {
+          const val = randInt(10, 45);
+          sum += val;
+          rows.push([r, val]);
+        });
+        rows.push(["總耗時", ""]);
+        return {
+          fnName: "SUM",
+          tooltip: "SUM(範圍) — 計算指定儲存格範圍內數值的總和",
+          mission: `請在綠色儲存格 <b>B${targetRow}</b> 使用 <code>SUM</code> 函數，計算各項交通時間 <b>B2:B${lastRow}</b> 的總和（分鐘）。`,
+          headers: ["A", "B"], rows, target: `B${targetRow}`, expectedVal: sum,
+          hint: `=SUM(B2:B${lastRow}) 或 =SUM($B$2:$B$${lastRow})`,
+          validate: (f) => f === `=SUM(B2:B${lastRow})`
+        };
+      }
+
+      const chosen = shuffle(items).slice(0, count);
+      const rows = [["項目", "金額"]];
+      let sum = 0;
+      chosen.forEach(name => {
+        const val = randInt(15, 65);
+        sum += val;
+        rows.push([name, val]);
+      });
+      rows.push(["總計", ""]);
+      return {
+        fnName: "SUM",
+        tooltip: "SUM(範圍) — 計算指定儲存格範圍內數值的總和",
+        mission: `請在綠色儲存格 <b>B${targetRow}</b> 使用 <code>SUM</code> 函數，計算 <b>B2:B${lastRow}</b> 的總和。`,
+        headers: ["A", "B"], rows, target: `B${targetRow}`, expectedVal: sum,
+        hint: `=SUM(B2:B${lastRow}) 或 =SUM($B$2:$B$${lastRow})`,
+        validate: (f) => f === `=SUM(B2:B${lastRow})`
+      };
+    },
+
+    TODAY: () => {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+      return {
+        fnName: "TODAY",
+        tooltip: "TODAY() — 傳回目前日期，括號內不需填寫參數",
+        mission: `請在綠色儲存格 <b>B2</b> 使用 <code>TODAY</code> 函數，讓工作表自動顯示目前日期。`,
+        headers: ["A", "B"], rows: [["項目", "日期"], ["今天日期", ""]],
+        target: "B2", expectedVal: dateStr, hint: "=TODAY()",
+        validate: (f) => f === "=TODAY()"
+      };
+    },
+
+    YEAR: () => {
+      const y = randInt(2020, 2026), m = randInt(1, 12), d = randInt(1, 28);
+      return {
+        fnName: "YEAR",
+        tooltip: "YEAR(serial_number) — 傳回某一特定日期的年份",
+        mission: `請在綠色儲存格 <b>B2</b> 使用 <code>YEAR</code> 函數，從 <b>A2</b> 的日期中取出「年份」。`,
+        headers: ["A", "B"], rows: [["日期", "年份"], [`${y}/${m}/${d}`, ""]],
+        target: "B2", expectedVal: y, hint: "=YEAR(A2)",
+        validate: (f) => f === "=YEAR(A2)"
+      };
+    },
+
+    MONTH: () => {
+      const y = randInt(2020, 2026), m = randInt(1, 12), d = randInt(1, 28);
+      return {
+        fnName: "MONTH",
+        tooltip: "MONTH(serial_number) — 傳回某一特定日期的月份",
+        mission: `請在綠色儲存格 <b>B2</b> 使用 <code>MONTH</code> 函數，從 <b>A2</b> 的日期中取出「月份」。`,
+        headers: ["A", "B"], rows: [["日期", "月份"], [`${y}/${m}/${d}`, ""]],
+        target: "B2", expectedVal: m, hint: "=MONTH(A2)",
+        validate: (f) => f === "=MONTH(A2)"
+      };
+    },
+
+    DAY: () => {
+      const y = randInt(2020, 2026), m = randInt(1, 12), d = randInt(1, 28);
+      return {
+        fnName: "DAY",
+        tooltip: "DAY(serial_number) — 傳回某一特定日期的日子",
+        mission: `請在綠色儲存格 <b>B2</b> 使用 <code>DAY</code> 函數，從 <b>A2</b> 的日期中取出「日子」。`,
+        headers: ["A", "B"], rows: [["日期", "日子"], [`${y}/${m}/${d}`, ""]],
+        target: "B2", expectedVal: d, hint: "=DAY(A2)",
+        validate: (f) => f === "=DAY(A2)"
+      };
+    },
+
+    COUNTA: () => {
+      const scenario = pick(["item", "house", "commute"]);
+      const pool = scenario === "house"
+        ? shuffle(["氹仔區", "", "半島區", "路環區", ""])
+        : scenario === "commute"
+          ? shuffle(["巴士", "", "輕軌", "步行", ""])
+          : shuffle(["電腦", "", "電話", "平板", ""]);
+      const colLabel = scenario === "house" ? "已看樓盤區域" : scenario === "commute" ? "已填交通方式" : "已填寫內容";
+      const rows = [["項目", colLabel]];
+      let nonEmpty = 0;
+      pool.forEach((v, i) => { if (v !== "") nonEmpty++; rows.push([`資料 ${i + 1}`, v]); });
+      rows.push(["非空數量", ""]);
+      return {
+        fnName: "COUNTA",
+        tooltip: "COUNTA(value1, [value2], ...) — 計算範圍內不為空的儲存格數量",
+        mission: `請在綠色儲存格 <b>B7</b> 使用 <code>COUNTA</code> 函數，計算 <b>B2:B6</b> 範圍內非空白儲存格的數量。`,
+        headers: ["A", "B"], rows, target: "B7", expectedVal: nonEmpty,
+        hint: "=COUNTA(B2:B6) 或 =COUNTA($B$2:$B$6)",
+        validate: (f) => f === "=COUNTA(B2:B6)"
+      };
+    },
+
+    COUNTIF: () => {
+      const scenario = pick(["pay", "commute"]);
+      if (scenario === "commute") {
+        const methods = ["Bus", "LRT", "Walk"];
+        const targetMethod = pick(methods);
+        const rows = [["通勤紀錄", "交通工具"]];
+        let count = 0;
+        for (let i = 1; i <= 5; i++) {
+          const m = pick(methods);
+          if (m === targetMethod) count++;
+          rows.push([`Day ${i}`, m]);
+        }
+        rows.push([`${targetMethod} 次數`, ""]);
+        return {
+          fnName: "COUNTIF",
+          tooltip: 'COUNTIF(範圍, 準則) — 計算符合指定條件的儲存格數目',
+          mission: `請在綠色儲存格 <b>B7</b> 使用 <code>COUNTIF</code> 函數，計算 <b>B2:B6</b> 中交通工具為「<b>${targetMethod}</b>」的次數。`,
+          headers: ["A", "B"], rows, target: "B7", expectedVal: count,
+          hint: `=COUNTIF(B2:B6,"${targetMethod}") 或 =COUNTIF($B$2:$B$6,"${targetMethod}")`,
+          validate: (f) => f === `=COUNTIF(B2:B6,"${targetMethod}")`
+        };
+      }
+
+      const targetMethod = pick(payMethods);
+      const rows = [["訂單", "付款方式"]];
+      let count = 0;
+      for (let i = 1; i <= 5; i++) {
+        const m = pick(payMethods);
+        if (m === targetMethod) count++;
+        rows.push([`T00${i}`, m]);
+      }
+      rows.push([`${targetMethod} 筆數`, ""]);
+      return {
+        fnName: "COUNTIF",
+        tooltip: 'COUNTIF(範圍, 準則) — 計算符合指定條件的儲存格數目',
+        mission: `請在綠色儲存格 <b>B7</b> 使用 <code>COUNTIF</code> 函數，計算 <b>B2:B6</b> 中付款方式為「<b>${targetMethod}</b>」的筆數。`,
+        headers: ["A", "B"], rows, target: "B7", expectedVal: count,
+        hint: `=COUNTIF(B2:B6,"${targetMethod}") 或 =COUNTIF($B$2:$B$6,"${targetMethod}")`,
+        validate: (f) => f === `=COUNTIF(B2:B6,"${targetMethod}")`
+      };
+    },
+
+    IF: () => {
+      const scenario = pick(["score", "house", "commute"]);
+      if (scenario === "house") {
+        const dist = pick(houseDistricts);
+        const price = randInt(400, 1100);
+        const limit = pick([600, 800]);
+        const result = price >= limit ? "高價" : "實惠";
+        return {
+          fnName: "IF",
+          tooltip: 'IF(Logical_test, Value_if_true, Value_if_false) — 邏輯判斷函數',
+          mission: `請在綠色儲存格 <b>C2</b> 使用 <code>IF</code> 函數，依據判斷規則評估 <b>${dist}</b>（<b>B2</b>）的房價：若房價（萬）大於或等於 <b>${limit}</b> 顯示「<b>高價</b>」，否則顯示「<b>實惠</b>」。`,
+          headers: ["A", "B", "C"], rows: [["地區", "房價 (萬)", "評估"], [dist, price, ""]],
+          target: "C2", expectedVal: result, hint: `=IF(B2>=${limit},"高價","實惠")`,
+          validate: (f) => f === `=IF(B2>=${limit},"高價","實惠")`
+        };
+      }
+      if (scenario === "commute") {
+        const route = pick(commuteRoutes);
+        const mins = randInt(15, 60);
+        const limit = pick([30, 40]);
+        const result = mins >= limit ? "偏遠" : "便捷";
+        return {
+          fnName: "IF",
+          tooltip: 'IF(Logical_test, Value_if_true, Value_if_false) — 邏輯判斷函數',
+          mission: `請在綠色儲存格 <b>C2</b> 使用 <code>IF</code> 函數，依據判斷規則評估 <b>${route}</b>（<b>B2</b>）的通勤時間：若交通時間大於或等於 <b>${limit}</b> 分鐘顯示「<b>偏遠</b>」，否則顯示「<b>便捷</b>」。`,
+          headers: ["A", "B", "C"], rows: [["路線", "時間 (分)", "評估"], [route, mins, ""]],
+          target: "C2", expectedVal: result, hint: `=IF(B2>=${limit},"偏遠","便捷")`,
+          validate: (f) => f === `=IF(B2>=${limit},"偏遠","便捷")`
+        };
+      }
+
+      const name = pick(students);
+      const scoreVal = randInt(40, 95);
+      const passLine = pick([50, 60]);
+      const result = scoreVal >= passLine ? "及格" : "不及格";
+      return {
+        fnName: "IF",
+        tooltip: 'IF(Logical_test, Value_if_true, Value_if_false) — 邏輯判斷函數',
+        mission: `請在綠色儲存格 <b>C2</b> 使用 <code>IF</code> 函數，依據判斷規則評估 <b>${name}</b>（<b>B2</b>）的成績：若分數大於或等於 <b>${passLine}</b> 顯示「<b>及格</b>」，否則顯示「<b>不及格</b>」。`,
+        headers: ["A", "B", "C"], rows: [["姓名", "分數", "結果"], [name, scoreVal, ""]],
+        target: "C2", expectedVal: result, hint: `=IF(B2>=${passLine},"及格","不及格")`,
+        validate: (f) => f === `=IF(B2>=${passLine},"及格","不及格")`
+      };
+    },
+
+    "RANK.EQ": () => {
+      const scenario = pick(["score", "house", "commute"]);
+      if (scenario === "house") {
+        const dists = shuffle(houseDistricts).slice(0, 4);
+        const prices = dists.map(() => randInt(450, 980));
+        const rows = [["地區", "房價 (萬)", "排名"]];
+        dists.forEach((d, i) => rows.push([d, prices[i], ""]));
+        const sorted = [...prices].sort((a, b) => b - a);
+        const rankOfFirst = sorted.indexOf(prices[0]) + 1;
+        return {
+          fnName: "RANK.EQ",
+          tooltip: "RANK.EQ / RANK(Number, Ref, Order) — 選取範圍後可按 F4 鎖定為 $B$2:$B$5",
+          mission: `請在綠色儲存格 <b>C2</b> 使用 <code>RANK.EQ</code>（或 <code>RANK</code>）函數，計算 <b>${dists[0]}</b>（<b>B2</b>）在各區房價範圍（<b>$B$2:$B$5</b>）中的排名（由高到低排序）。`,
+          headers: ["A", "B", "C"], rows, target: "C2", expectedVal: `第 ${rankOfFirst} 名`,
+          hint: "=RANK.EQ(B2,$B$2:$B$5,0) 或 =RANK(B2,B2:B5)",
+          validate: (f) => [
+            "=RANK.EQ(B2,B2:B5,0)",
+            "=RANK.EQ(B2,B2:B5)",
+            "=RANK(B2,B2:B5,0)",
+            "=RANK(B2,B2:B5)"
+          ].includes(f)
+        };
+      }
+
+      if (scenario === "commute") {
+        const routes = shuffle(busRoutes).slice(0, 4);
+        const times = routes.map(() => randInt(15, 55));
+        const rows = [["路線", "時間 (分)", "排名"]];
+        routes.forEach((r, i) => rows.push([r, times[i], ""]));
+        const sorted = [...times].sort((a, b) => b - a);
+        const rankOfFirst = sorted.indexOf(times[0]) + 1;
+        return {
+          fnName: "RANK.EQ",
+          tooltip: "RANK.EQ / RANK(Number, Ref, Order) — 選取範圍後可按 F4 鎖定為 $B$2:$B$5",
+          mission: `請在綠色儲存格 <b>C2</b> 使用 <code>RANK.EQ</code>（或 <code>RANK</code>）函數，計算 <b>${routes[0]}</b>（<b>B2</b>）在路線交通時間範圍（<b>$B$2:$B$5</b>）中的耗時排名（由大到小排序）。`,
+          headers: ["A", "B", "C"], rows, target: "C2", expectedVal: `第 ${rankOfFirst} 名`,
+          hint: "=RANK.EQ(B2,$B$2:$B$5,0) 或 =RANK(B2,B2:B5)",
+          validate: (f) => [
+            "=RANK.EQ(B2,B2:B5,0)",
+            "=RANK.EQ(B2,B2:B5)",
+            "=RANK(B2,B2:B5,0)",
+            "=RANK(B2,B2:B5)"
+          ].includes(f)
+        };
+      }
+
+      const names = shuffle(students).slice(0, 4);
+      const scores = names.map(() => randInt(55, 99));
+      const rows = [["姓名", "分數", "名次"]];
+      names.forEach((n, i) => rows.push([n, scores[i], ""]));
+      const sorted = [...scores].sort((a, b) => b - a);
+      const rankOfFirst = sorted.indexOf(scores[0]) + 1;
+      return {
+        fnName: "RANK.EQ",
+        tooltip: "RANK.EQ / RANK(Number, Ref, Order) — 選取範圍後可按 F4 鎖定為 $B$2:$B$5",
+        mission: `請在綠色儲存格 <b>C2</b> 使用 <code>RANK.EQ</code>（或 <code>RANK</code>）函數，計算 <b>${names[0]}</b>（<b>B2</b>）在全班成績範圍（<b>$B$2:$B$5</b>）中的名次（由大到小排序）。`,
+        headers: ["A", "B", "C"], rows, target: "C2", expectedVal: `第 ${rankOfFirst} 名`,
+        hint: "=RANK.EQ(B2,$B$2:$B$5,0) 或 =RANK(B2,B2:B5)",
+        validate: (f) => [
+          "=RANK.EQ(B2,B2:B5,0)",
+          "=RANK.EQ(B2,B2:B5)",
+          "=RANK(B2,B2:B5,0)",
+          "=RANK(B2,B2:B5)"
+        ].includes(f)
+      };
+    },
+
+    VLOOKUP: () => {
+      const scenario = pick(["item", "house", "commute"]);
+      const pickIdx = randInt(0, 2);
+
+      if (scenario === "house") {
+        const codes = ["H01", "H02", "H03"];
+        const prices = [randInt(380, 520), randInt(550, 720), randInt(750, 980)];
+        const targetCode = codes[pickIdx];
+        return {
+          fnName: "VLOOKUP",
+          tooltip: "VLOOKUP(value, table, index_number, approximate_match) — 選取對照表後可按 F4 鎖定",
+          mission: `請在綠色儲存格 <b>E2</b> 使用 <code>VLOOKUP</code> 函數，根據 <b>D2</b> 的房型代號「<b>${targetCode}</b>」，在左側房價對照表（<b>$A$2:$B$4</b>）完全符合查找對應房價（第 2 欄，請填 0 或 FALSE）。`,
+          headers: ["A", "B", "C", "D", "E"],
+          rows: [
+            ["房型代號", "房價 (萬)", "", "查詢代號", "查詢結果"],
+            [codes[0], prices[0], "", targetCode, ""],
+            [codes[1], prices[1], "", "", ""],
+            [codes[2], prices[2], "", "", ""]
+          ],
+          target: "E2", expectedVal: prices[pickIdx],
+          hint: "=VLOOKUP(D2,$A$2:$B$4,2,FALSE) 或 =VLOOKUP(D2,A2:B4,2,0)",
+          validate: (f) => [
+            "=VLOOKUP(D2,A2:B4,2,FALSE)",
+            "=VLOOKUP(D2,A2:B4,2,0)"
+          ].includes(f)
+        };
+      }
+
+      if (scenario === "commute") {
+        const codes = ["R01", "R02", "R03"];
+        const times = [randInt(12, 22), randInt(25, 38), randInt(40, 58)];
+        const targetCode = codes[pickIdx];
+        return {
+          fnName: "VLOOKUP",
+          tooltip: "VLOOKUP(value, table, index_number, approximate_match) — 選取對照表後可按 F4 鎖定",
+          mission: `請在綠色儲存格 <b>E2</b> 使用 <code>VLOOKUP</code> 函數，根據 <b>D2</b> 的路線代號「<b>${targetCode}</b>」，在左側交通時間表（<b>$A$2:$B$4</b>）完全符合查找對應耗時（第 2 欄，請填 0 或 FALSE）。`,
+          headers: ["A", "B", "C", "D", "E"],
+          rows: [
+            ["路線代號", "時間 (分)", "", "查詢代號", "查詢結果"],
+            [codes[0], times[0], "", targetCode, ""],
+            [codes[1], times[1], "", "", ""],
+            [codes[2], times[2], "", "", ""]
+          ],
+          target: "E2", expectedVal: times[pickIdx],
+          hint: "=VLOOKUP(D2,$A$2:$B$4,2,FALSE) 或 =VLOOKUP(D2,A2:B4,2,0)",
+          validate: (f) => [
+            "=VLOOKUP(D2,A2:B4,2,FALSE)",
+            "=VLOOKUP(D2,A2:B4,2,0)"
+          ].includes(f)
+        };
+      }
+
+      const codes = ["P01", "P02", "P03"];
+      const prices = [randInt(15, 25), randInt(26, 38), randInt(39, 55)];
+      const targetCode = codes[pickIdx];
+      return {
+        fnName: "VLOOKUP",
+        tooltip: "VLOOKUP(value, table, index_number, approximate_match) — 選取對照表後可按 F4 鎖定",
+        mission: `請在綠色儲存格 <b>E2</b> 使用 <code>VLOOKUP</code> 函數，根據 <b>D2</b> 的代號「<b>${targetCode}</b>」，在左側對照表（<b>$A$2:$B$4</b>）完全符合查找對應價格（第 2 欄，請填 0 或 FALSE）。`,
+        headers: ["A", "B", "C", "D", "E"],
+        rows: [
+          ["代號", "價格", "", "查詢代號", "查詢結果"],
+          [codes[0], prices[0], "", targetCode, ""],
+          [codes[1], prices[1], "", "", ""],
+          [codes[2], prices[2], "", "", ""]
+        ],
+        target: "E2", expectedVal: prices[pickIdx],
+        hint: "=VLOOKUP(D2,$A$2:$B$4,2,FALSE) 或 =VLOOKUP(D2,A2:B4,2,0)",
+        validate: (f) => [
+          "=VLOOKUP(D2,A2:B4,2,FALSE)",
+          "=VLOOKUP(D2,A2:B4,2,0)"
+        ].includes(f)
+      };
+    }
+  };
+
+  const wordMcqBank = [
+    {
+      id: "w_mcq1",
+      q: "根據《6-0 Office 入門小貼士》，在哪一個Microsoft Office軟件中，顯示度量單位（如公分、字元）是與電腦系統關聯，不可直接在軟件選項內更改的？",
+      options: ["Microsoft PowerPoint", "Microsoft Word", "Microsoft Excel", "所有 Microsoft Office 軟件都可以直接更改"],
+      answer: "Microsoft PowerPoint",
+      hint: "Word 可在「選項 → 進階 → 顯示」中修改度量單位。",
+      explain: "PowerPoint 的度量單位與電腦系統關聯，不可直接在選項中更改；Word 則可透過選項切換。"
+    },
+    {
+      id: "w_mcq3",
+      q: "在 Word 中將圖片的背景顏色改為透明時，除了「移除背景」之外，還可以使用「圖片格式 → 色彩」底下的哪一個功能？",
+      options: ["設定透明色彩", "壓縮圖片", "色彩飽和度", "重設圖片"],
+      answer: "設定透明色彩",
+      hint: "點選後遊標會變成畫筆，點擊想變成透明的單一顏色即可。",
+      explain: "「圖片格式 → 色彩 → 設定透明色彩」常用於背景顏色較為清晰的圖片去背。"
+    },
+    {
+      id: "w_mcq4",
+      q: "在 Word 表格中，若想讓「整個表格」的文字不要貼著邊界顯示，應前往哪裡修改？",
+      options: ["版面配置 → 儲存格邊界", "常用 → 段落 → 首行縮排", "版面配置 → 紙張邊界", "設計 → 浮水印"],
+      answer: "版面配置 → 儲存格邊界",
+      hint: "此設定位於表格工具中，並會對整個表格生效。",
+      explain: "透過表格工具「版面配置 → 儲存格邊界」可以調整預設儲存格邊界與間距。"
+    },
+    {
+      id: "w_mcq5",
+      q: "在 Word 中插入日期及時間時，若希望每次開啟文件都能自動更新為當天日期，應勾選哪一個選項？",
+      options: ["自動更新", "使用全形字元", "設定成預設值", "西曆"],
+      answer: "自動更新",
+      hint: "位於「日期及時間」視窗的右下角。",
+      explain: "勾選「自動更新」後，日期會成為動態欄位並隨開啟日期自動更新。"
+    },
+    {
+      id: "w_mcq6",
+      q: "在研究報告／論文格式中，中文內文段落通常會使用哪一種對齊方式，讓左右兩側邊緣皆整齊？",
+      options: ["左右對齊", "靠左對齊", "置中對齊", "分散對齊"],
+      answer: "左右對齊",
+      hint: "簡報中特別標示「論文及報告常用」。",
+      explain: "「左右對齊」能使每行文字的左、右邊緣對齊，提高正式報告與論文的閱讀性。"
+    },
+    {
+      id: "w_mcq8",
+      q: "在 Word 中，如果想快速複製某段文字或圖片的格式並套用至其他內容，應使用哪一個工具？",
+      options: ["複製格式", "清除所有格式", "文字藝術師", "尋找與取代"],
+      answer: "複製格式",
+      hint: "位於「常用 → 剪貼簿」群組中，圖示是一支小刷子。",
+      explain: "「複製格式」能快速複製游標所在圖文的格式設定，方便統一整份文件外觀。"
+    },
+    {
+      id: "w_mcq11",
+      q: "在 Word 中想要替整份文件加上斜向半透明的「機密」或「草稿」背景文字，應前往哪一個頁籤設定？",
+      options: ["設計 → 浮水印 → 自訂浮水印", "插入 → 頁首及頁尾", "版面配置 → 邊界", "參考資料 → 標號"],
+      answer: "設計 → 浮水印 → 自訂浮水印",
+      hint: "可選擇「圖片浮水印」或「文字浮水印」。",
+      explain: "「設計 → 浮水印」可自訂文字或圖片浮水印，並調整字型、色彩與版面配置（對角線或水平）。"
+    },
+    {
+      id: "w_mcq12",
+      q: "當學校提供論文範本，希望從其他地方貼上文字時「不破壞原本範本的字型與格式」，最適合使用哪一項貼上功能？",
+      options: ["只保留文字", "保留來源格式設定", "圖片貼上", "複製格式"],
+      answer: "只保留文字",
+      hint: "貼上選項中的圖示通常帶有字母 A。",
+      explain: "「只保留文字」能清除來源格式，讓貼上的內容直接沿用論文範本的樣式。"
+    },
+    {
+      id: "w_mcq13",
+      q: "在 Word 製作研究報告或論文時，若想自動產生「目錄」，必須先對章、節、小節套用什麼？",
+      options: ["標題 1、標題 2、標題 3 等樣式", "粗體並加大字級", "底線與置中對齊", "手動輸入項目符號"],
+      answer: "標題 1、標題 2、標題 3 等樣式",
+      hint: "在插入目錄之前，請先將標題樣式套用至您要列出的章節。 Word 會自動從這些標題建立表格，並可以在您變更其文字、順序或層級時更新表格。",
+      explain: "Word 的自動目錄功能會搜尋套用了「標題 1 / 2 / 3」樣式的文字，自動建立並縮排目錄。"
+    },
+    {
+      id: "w_mcq14",
+      q: "在 Word 中想製作「圖片目錄」或「表格目錄」，在插入目錄前必須先對圖片或表格完成什麼步驟？",
+      options: ["插入標號", "移除背景", "設定文繞圖", "合併儲存格"],
+      answer: "插入標號",
+      hint: "位於「參考資料 → 標號 → 插入標號」。",
+      explain: "先透過「插入標號」建立編號標籤（如圖片 1、表格 1），再點選「插入圖表目錄」即可自動生成。"
+    },
+    {
+      id: "w_mcq15",
+      q: "在「頁首及頁尾」選項中，若希望封面頁（第 1 頁）不要顯示頁首與頁尾，應勾選哪一個選項？",
+      options: ["第一頁不同", "奇偶頁不同", "顯示文件文字", "連結到前一節"],
+      answer: "第一頁不同",
+      hint: "專為封面頁設計的勾選項目。",
+      explain: "勾選「第一頁不同」後，第 1 頁的頁首與頁尾可以獨立留空，不影響後續頁面。"
+    },
+    {
+      id: "w_mcq16",
+      q: "關於 Word 中「註腳」與「章節附註」的預設顯示位置，下列何者正確？",
+      options: [
+        "註腳出現在「本頁下緣（頁面底部）」；章節附註出現在「文件結尾」",
+        "兩者都出現在頁面底部",
+        "註腳出現在文件結尾；章節附註出現在頁面頂端",
+        "兩者都出現在頁首區域"
+      ],
+      answer: "註腳出現在「本頁下緣（頁面底部）」；章節附註出現在「文件結尾」",
+      hint: "兩者皆位於「參考資料 → 註腳」群組中。",
+      explain: "註腳預設位於本頁下緣，章節附註則預設集中顯示於文件結尾；雙擊參照編號即可跳轉編輯。"
+    },
+    {
+      id: "w_mcq17",
+      q: "在 Word 論文寫作中，想要在內文寫「（如圖 1 所示）」並連結至該圖片，方便讀者快速前往參照項目，應使用哪個功能？",
+      options: ["交互參照", "插入註腳", "尋找及取代", "分節符號"],
+      answer: "交互參照",
+      hint: "位於「參考資料 → 標號」群組中。",
+      explain: "「交互參照」可建立連結指向同一文件內的圖表、表格、標題、註腳或方程式，並以超連結呈現。"
+    },
+    {
+      id: "w_mcq19",
+      q: "在 Word 表格中調整欄寬或列高時，若想將「多格合併成一格」，應使用哪一個功能？",
+      options: ["合併儲存格", "分割儲存格", "平均分配欄寬", "跨欄置中"],
+      answer: "合併儲存格",
+      hint: "選取多個相鄰儲存格後右鍵即可看到。",
+      explain: "「合併儲存格」可將選取的多個儲存格合而為一；「分割儲存格」則將一格拆成多格。"
+    },
+    {
+      id: "w_mcq22",
+      q: "在 Word 中，若想在頁首或頁尾放入「目前文件的頁碼」，應前往哪一個路徑操作？",
+      options: ["插入 → 頁首及頁尾 → 頁碼", "常用 → 段落 → 編號", "版面配置 → 分隔符號", "參考資料 → 標號"],
+      answer: "插入 → 頁首及頁尾 → 頁碼",
+      hint: "頁碼屬於頁首／頁尾區域的元素。",
+      explain: "透過「插入 → 頁碼」可選擇頁面頂端、底端或邊界等位置顯示頁碼。"
+    },
+    {
+      id: "w_mcq23",
+      q: "在 Word「插入 → 表格」中，除了用滑鼠拖曳格線外，哪一個功能可以將原本用逗號或定位鍵分隔的文字直接轉成表格？",
+      options: ["文字轉換為表格", "手繪表格", "快速表格", "Excel 試算表"],
+      answer: "文字轉換為表格",
+      hint: "位於「插入表格」下拉選單中。",
+      explain: "「文字轉換為表格」可依分隔符號（如定位點、逗號）自動將文字整理為表格。"
+    },
+    {
+      id: "w_mcq24",
+      q: "在 Word 表格中，若想將「某一個儲存格」拆分成 2 欄 1 列，應使用哪一個功能？",
+      options: ["分割儲存格", "合併儲存格", "分割表格", "平均分配欄寬"],
+      answer: "分割儲存格",
+      hint: "與「合併儲存格」相反的操作。",
+      explain: "選取儲存格後點擊「分割儲存格」，即可設定要拆分出的欄數與列數。"
+    },
+    {
+      id: "w_mcq25",
+      q: "在 Word 中，如果想讓「奇數頁與偶數頁」擁有不同的頁首文字（例如奇數頁放章節名、偶數頁放論文題目），應勾選哪個選項？",
+      options: ["奇偶頁不同", "第一頁不同", "顯示文件文字", "連結到前一節"],
+      answer: "奇偶頁不同",
+      hint: "位於「頁首及頁尾 → 選項」群組中。",
+      explain: "勾選「奇偶頁不同」後，即可分別編輯奇數頁與偶數頁的頁首／頁尾內容。"
+    },
+    {
+      id: "w_mcq26",
+      q: "在 Word 的「版面配置 → 邊界」中，哪一種預設邊界設定為上、下、左、右各 2.54 公分（或常見標準值）？",
+      options: ["標準", "窄", "寬", "鏡像"],
+      answer: "標準",
+      hint: "最常用的預設邊界選項。",
+      explain: "「標準」邊界是 Word 文件最常見的預設值，亦可在「自訂邊界」中手動調整。"
+    },
+    {
+      id: "w_mcq28",
+      q: "在 Word 圖片格式設定中，若想裁切掉圖片邊緣多餘的畫面，並將圖片裁成「圓形或星形」等外框，應使用哪個工具？",
+      options: ["裁剪 → 裁剪成圖形", "移除背景", "設定透明色彩", "壓縮圖片"],
+      answer: "裁剪 → 裁剪成圖形",
+      hint: "位於「圖片格式 → 大小 → 裁剪」下拉選單中。",
+      explain: "「裁剪成圖形」可將矩形圖片快速套用為橢圓、圓角矩形或箭頭等多種形狀。"
+    },
+    {
+      id: "w_mcq30",
+      q: "在 Word 中，「編號」功能的「定義新的編號格式」視窗裡，反灰底色的數字與白底色文字有何差別？",
+      options: [
+        "灰底色部分會自動遞增編號；白底色文字為固定自訂文字",
+        "兩者都會自動變換",
+        "白底色文字會自動遞增",
+        "灰底色部分不能列印出來"
+      ],
+      answer: "灰底色部分會自動遞增編號；白底色文字為固定自訂文字",
+      hint: "例如「第一章」中的「一」為灰底，「章」為白底固定文字。",
+      explain: "自訂編號格式時切勿刪除灰底色欄位，否則編號將無法自動遞增。"
+    },
+    {
+      id: "w_mcq31",
+      q: "在 Word 表格中，如果所有列高或欄寬變得大小不一，想一鍵讓選取的多個欄寬度完全相同，應點擊哪一個功能？",
+      options: ["平均分配欄寬", "平均分配列高", "自動調整成內容大小", "合併儲存格"],
+      answer: "平均分配欄寬",
+      hint: "位於表格工具「版面配置 → 儲存格大小」。",
+      explain: "「平均分配欄寬」會將選取各欄的寬度調整為完全相等。"
+    },
+    {
+      id: "w_mcq33",
+      q: "在 Word 中，若要將網頁上複製的圖片以「純圖片形式」貼進文件，可點擊右鍵貼上選項中的哪一個？",
+      options: ["圖片", "只保留文字", "合併格式設定", "保持來源格式設定"],
+      answer: "圖片",
+      hint: "圖示是一個剪貼簿加上風景小圖。",
+      explain: "選擇「圖片」貼上選項可以確保網路影像正確嵌入文件中。"
+    },
+    {
+      id: "w_mcq34",
+      q: "在 Word 的段落設定中，「顯示／隱藏段落標記（¶）」的主要用途是什麼？",
+      options: ["檢視空白、段落結束、分頁與分節符號等排版標記", "刪除所有空白行", "將文字轉成繁體中文", "自動修正錯別字"],
+      answer: "檢視空白、段落結束、分頁與分節符號等排版標記",
+      hint: "列印時這些標記並不會印在紙上。",
+      explain: "開啟編輯標記能清楚檢查是否誤用了空白鍵、分頁符號或分節符號，非常適合除錯排版。"
+    }
+  ];
+
+  const wordFillBank = [
+    {
+      id: "w_fill1",
+      desc: "在 Word 中，常用的標準國際紙張大小為 21 公分 × 29.7 公分，請問這張紙的規格名稱是？",
+      prefix: "", suffix: "", answer: "A4",
+      hint: "一字母一數字的常見規格。",
+      explain: "A4（21 × 29.7 公分）是報告與學術論文最常使用的標準紙張大小。"
+    },
+    {
+      id: "w_fill2",
+      desc: "新版 Microsoft Word 文件的預設副檔名是什麼？（請填寫 4 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "DOCX",
+      hint: "由舊版 .doc 加上 x 演變而來。",
+      explain: ".docx 是 Word 的預設活頁與報告文件副檔名。"
+    },
+    {
+      id: "w_fill3",
+      desc: "WORD可以將文件轉換為便攜式文件，它能跨平台保留字體與排版，有利於印刷，它的副檔名是什麼？（不含小數點）：",
+      prefix: ".", suffix: "", answer: "PDF",
+      hint: "Portable Document Format。",
+      explain: ".pdf 具有跨平台一致性、穩定性、安全性與檔案小巧等優點。"
+    },
+    {
+      id: "w_fill4",
+      desc: "研究報告／論文格式指引中，除了學校自訂規定外，未列明的格式通常會依循哪一個學會的標準？（請填寫 3 個字母簡稱）：",
+      prefix: "", suffix: "", answer: "APA",
+      hint: "American Psychological Association。",
+      explain: "APA 格式是社會科學與教育領域常見的學術引文與論文格式標準。"
+    },
+    {
+      id: "w_fill5",
+      desc: "在 Word「插入表格」對話方塊中，系統預設的欄數為幾欄？（請填寫數字）：",
+      prefix: "預設 ", suffix: " 欄", answer: "5",
+      hint: "預設表格大小為 ? 欄 × 2 列。",
+      explain: "Word 插入表格的預設規格為 5 欄 × 2 列。"
+    },
+    {
+      id: "w_fill6",
+      desc: "在 Word「插入表格」對話方塊中，系統預設的列數為幾列？（請填寫數字）：",
+      prefix: "預設 ", suffix: " 列", answer: "2",
+      hint: "預設表格大小為 5 欄 × ? 列。",
+      explain: "Word 插入表格的預設規格為 5 欄 × 2 列。"
+    },
+    {
+      id: "w_fill11",
+      desc: "在 Word 選項中切換度量單位時，「公分」的英文縮寫單位符號為（2 個小寫/大寫字母）：",
+      prefix: "", suffix: "", answer: "CM",
+      hint: "Centimeter 的簡寫。",
+      explain: "cm 代表公分，mm 代表公釐，in 代表吋，pt 代表點數。"
+    },
+    {
+      id: "w_fill12",
+      desc: "在 Word 選項中切換度量單位時，「公釐」的英文縮寫單位符號為（2 個字母）：",
+      prefix: "", suffix: "", answer: "MM",
+      hint: "Millimeter 的簡寫。",
+      explain: "1 公分（cm）等於 10 公釐（mm）。"
+    },
+    {
+      id: "w_fill13",
+      desc: "在 Word 選項中切換度量單位時，「吋」的英文縮寫單位符號為（2 個字母）：",
+      prefix: "", suffix: "", answer: "IN",
+      hint: "Inch 的前兩個字母。",
+      explain: "in 代表吋（Inch），1 吋約等於 2.54 公分。"
+    },
+    {
+      id: "w_fill14",
+      desc: "在 Word 設定字型大小與固定行高時，「點」的英文縮寫單位為（2 個字母）：",
+      prefix: "", suffix: "", answer: "PT",
+      hint: "Point 的簡寫。",
+      explain: "pt 代表點數（Point），例如內文常用 12pt。"
+    },
+    {
+      id: "w_fill15",
+      desc: "在 Word 紙張大小設定中，標準 A4 紙的寬度是幾公分？（請填寫整數）：",
+      prefix: "", suffix: " cm", answer: "21",
+      hint: "A4 尺寸為 ? × 29.7 公分。",
+      explain: "A4 國際標準紙張寬度為 21 公分，高度為 29.7 公分。"
+    },
+    {
+      id: "w_fill16",
+      desc: "在 Word 紙張大小設定中，標準 A4 紙的高度是幾公分？（請填寫含小數點的數字）：",
+      prefix: "21 × ", suffix: " cm", answer: "29.7",
+      hint: "介於 29 與 30 之間。",
+      explain: "A4 紙張尺寸為 21 公分 × 29.7 公分。"
+    },
+    {
+      id: "w_fill17",
+      desc: "中文論文段落設定「首行縮排」時，一般預設縮排幾個字元？（請填寫數字）：",
+      prefix: "", suffix: " 字元", answer: "2",
+      hint: "等於兩個全形中文字的寬度。",
+      explain: "中文正式段落通常將「指定方式」設為第一行、位移 2 字元。"
+    },
+    {
+      id: "w_fill18",
+      desc: "在研究報告／論文的標題樣式層次規劃中，一般建議最多不要超過幾層？（請填寫數字）：",
+      prefix: "", suffix: " 層", answer: "3",
+      hint: "標題 1、標題 2、標題 ?",
+      explain: "層次規劃建議以 3 層（標題 1、2、3）最為適當且清晰。"
+    },
+    {
+      id: "w_fill19",
+      desc: "Word 舊版文件（2003 及以前）的副檔名是什麼？（3 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "DOC",
+      hint: ".docx 去掉最後的 x。",
+      explain: ".doc 為舊版 Word 二進位文件格式，新版為 .docx。"
+    },
+    {
+      id: "w_fill20",
+      desc: "在 Word 中，「純文字」檔案的副檔名是什麼？（3 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "TXT",
+      hint: "Text 的縮寫。",
+      explain: ".txt 為不含任何排版格式的純文字檔。"
+    },
+    {
+      id: "w_fill23",
+      desc: "在 Microsoft Office 家族中，MOS 代表 Microsoft Office Specialist，請問其 3 字母英文縮寫為：",
+      prefix: "", suffix: "", answer: "MOS",
+      hint: "三個英文單字的首字母。",
+      explain: "MOS 是微軟官方的辦公室應用軟件專家認證。"
+    },
+    {
+      id: "w_fill28",
+      desc: "在 Word 中，「標準」預設邊界的上、下邊界通常為幾公分？（請填寫含小數點的數字）：",
+      prefix: "", suffix: " cm", answer: "2.54",
+      hint: "剛好等於 1 吋（Inch）。",
+      explain: "Word 預設「標準」上、下邊界為 2.54 公分（1 吋）。"
+    },
+    {
+      id: "w_fill29",
+      desc: "在 Word 中，「窄」邊界的上、下、左、右邊界各為幾公分？（請填寫含小數點的數字）：",
+      prefix: "", suffix: " cm", answer: "1.27",
+      hint: "剛好等於 2.54 的一半（0.5 吋）。",
+      explain: "「窄」邊界設定為四邊各 1.27 公分（0.5 吋）。"
+    },
+    {
+      id: "w_fill30",
+      desc: "常見用於一般照片的壓縮圖片檔案格式副檔名是什麼？（3 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "JPG",
+      hint: "常見的照片檔案格式（如 image.???）。",
+      explain: "JPG（或 JPEG）是 Word 插入本地圖片時最常見的照片格式之一。"
+    },
+    {
+      id: "w_fill31",
+      desc: "支援「透明背景」的常見無損圖片檔案格式副檔名是什麼？（3 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "PNG",
+      hint: "Portable Network Graphics。",
+      explain: "PNG 支援透明通道，適合去背圖示與標誌（Logo）。"
+    }
+  ];
+
+  const pptMcqBank = [
+    {
+      id: "p_mcq1",
+      q: "在 PowerPoint 中，「投影片轉場」指的是什麼？",
+      options: [
+        "從某張投影片移至下一張投影片時，類似於動畫的切換效果",
+        "單一張投影片內某個文字或圖片的進場效果",
+        "將簡報檔案轉換為 PDF 的過程",
+        "在簡報中插入背景音樂"
+      ],
+      answer: "從某張投影片移至下一張投影片時，類似於動畫的切換效果",
+      hint: "區分「投影片換頁」與「單一物件動畫」。",
+      explain: "轉場（切換）是指從一張投影片移動到下一張投影片時的過場效果。"
+    },
+    {
+      id: "p_mcq3",
+      q: "如果希望同一個圖片物件「依序執行 2 個以上的動畫」（例如先滾輪出現，再弧線滑動），應該使用哪一個按鈕加入第二個動畫？",
+      options: ["新增動畫", "直接點選動畫圖庫中的另一個動畫", "複製動畫", "效果選項"],
+      answer: "新增動畫",
+      hint: "直接從主圖庫點選會覆蓋原本的動畫。",
+      explain: "要為同一個物件疊加多個動畫時，必須點擊「進階動畫 → 新增動畫」。"
+    },
+    {
+      id: "p_mcq5",
+      q: "在「設定放映方式」中，如果希望簡報在展場或資訊站自動不停播放直到手動停止，應勾選哪個選項？",
+      options: ["連續放映到按下 ESC 為止", "放映時不加旁白", "放映時不加動畫", "停用硬體圖形加速"],
+      answer: "連續放映到按下 ESC 為止",
+      hint: "通常會搭配「在資訊站瀏覽（全螢幕）」使用。",
+      explain: "勾選「連續放映到按下 ESC 為止」可讓簡報循環播放。"
+    },
+    {
+      id: "p_mcq6",
+      q: "如果之前使用「排練計時」錄製了每張投影片的停留時間，但現在「不希望」簡報自動換頁，應取消勾選哪一項？",
+      options: ["使用計時", "顯示媒體控制項", "使用簡報者檢視畫面", "一律使用字幕"],
+      answer: "使用計時",
+      hint: "位於「投影片放映 → 設定」群組中。",
+      explain: "取消勾選「使用計時」即可關閉已記錄的放映時間，避免簡報自動換頁。"
+    },
+    {
+      id: "p_mcq7",
+      q: "在 PowerPoint 列印版面配置中，除了「全頁投影片」、「備忘稿」與「大綱」之外，「講義」最多可以在一頁水平列印幾張投影片？",
+      options: ["9 張水平投影片", "6 張水平投影片", "4 張水平投影片", "12 張水平投影片"],
+      answer: "9 張水平投影片",
+      hint: "選項包括 1、2、3、4、6、9 張。",
+      explain: "講義版面配置提供 1、2、3、4、6、9 張水平投影片等選項。"
+    },
+    {
+      id: "p_mcq8",
+      q: "下列哪一項「不是」將簡報儲存或列印為 PDF（便攜式文件格式）的優點？",
+      options: ["方便他人隨時修改原始動畫與排版", "跨平台一致性與文件穩定性", "支援密碼保護和數位簽名等安全功能", "精確保留字體與排版，且檔案小巧"],
+      answer: "方便他人隨時修改原始動畫與排版",
+      hint: "PDF 主要用於固定外觀與安全共享。",
+      explain: "PDF 的優點包括跨平台一致、穩定、安全、易於共享、檔案小巧與專業外觀，而非保留動畫編輯。"
+    },
+    {
+      id: "p_mcq9",
+      q: "在 PowerPoint 工作區中，用來輸入「只有演講者看的講稿提示」且預設位於投影片窗格下方的區域稱為？",
+      options: ["備忘稿", "投影片索引標籤", "版面配置區", "設計工具"],
+      answer: "備忘稿",
+      hint: "顯示「按一下以新增備忘稿」。",
+      explain: "「備忘稿」可用來記錄講者講稿，亦可在列印時選擇「備忘稿」版面配置印出。"
+    },
+    {
+      id: "p_mcq10",
+      q: "在 PowerPoint 中，「新增節（Section）」的主要用途是什麼？",
+      options: ["將投影片歸類，方便按大綱分類與管理", "增加投影片的字型大小", "自動生成轉場音效", "將兩張投影片合併為一張"],
+      answer: "將投影片歸類，方便按大綱分類與管理",
+      hint: "在左側縮圖區右鍵即可新增節並重新命名。",
+      explain: "透過「新增節」可將大量投影片分組（如目錄、內容、總結），讓簡報結構更清晰。"
+    },
+    {
+      id: "p_mcq11",
+      q: "在 PowerPoint 中，預設套用的寬螢幕投影片長寬比例為？",
+      options: ["寬螢幕（16:9）", "標準（4:3）", "正方形（1:1）", "直式（9:16）"],
+      answer: "寬螢幕（16:9）",
+      hint: "寬度 33.867 公分、高度 19.05 公分。",
+      explain: "PowerPoint 預設投影片大小為寬螢幕（16:9）。"
+    },
+    {
+      id: "p_mcq12",
+      q: "在 PowerPoint 的「頁首及頁尾」視窗中，勾選哪一個選項可以讓封面頁不顯示頁碼與頁尾文字？",
+      options: ["標題投影片中不顯示", "全部套用", "自動更新", "隱藏背景圖形"],
+      answer: "標題投影片中不顯示",
+      hint: "專指簡報的第一張標題頁。",
+      explain: "勾選「標題投影片中不顯示」後，套用「標題投影片」版面配置的封面將不會顯示頁尾與編號。"
+    },
+    {
+      id: "p_mcq13",
+      q: "在 PowerPoint 的「設計 → 佈景主題」中，若只想將某個佈景主題套用至「目前選定的那一張投影片」，應該怎麼做？",
+      options: ["在佈景主題上按右鍵 → 套用至選定的投影片", "直接用滑鼠左鍵點擊該佈景主題", "使用投影片母片", "點選「全部套用」"],
+      answer: "在佈景主題上按右鍵 → 套用至選定的投影片",
+      hint: "直接左鍵點擊會套用到整份簡報。",
+      explain: "對佈景主題按右鍵並選擇「套用至選定的投影片」，即可只改變單一投影片的外觀。"
+    },
+    {
+      id: "p_mcq14",
+      q: "想讓簡報「所有投影片」的相同位置都出現一樣的標誌（Logo）、字型與背景色彩，應在「檢視」頁籤中進入哪一個功能進行修改？",
+      options: ["投影片母片", "講義母片", "備忘稿母片", "大綱模式"],
+      answer: "投影片母片",
+      hint: "位於母片檢視群組的第一個按鈕。",
+      explain: "「投影片母片」用來統籌整個簡報的外觀（色彩、字型、背景與標誌），修改一次即套用全部。"
+    },
+    {
+      id: "p_mcq15",
+      q: "關於「投影片母片」與其下「版面配置」的繼承關係，下列何者正確？",
+      options: [
+        "修改第 1 張源頭投影片母片，會影響其下所有版面配置與套用它們的投影片",
+        "修改單一投影片會覆蓋並改變所有其他投影片",
+        "投影片母片是用來直接輸入整份簡報正文內容的地方",
+        "版面配置完全獨立，不受投影片母片影響"
+      ],
+      answer: "修改第 1 張源頭投影片母片，會影響其下所有版面配置與套用它們的投影片",
+      hint: "左窗格第 1 張縮圖就是母片組的源頭。",
+      explain: "母片統籌大方向，版面配置針對特殊頁面修改，而個別投影片的調整則不會影響其他頁面。"
+    },
+    {
+      id: "p_mcq17",
+      q: "在 PowerPoint 簡報中，關於「投影片編號」的功能描述，下列何者正確？",
+      options: ["等同於 Word 中的「頁碼」功能", "只能手動在每一頁打數字", "只能在動畫窗格中設定", "會覆蓋掉投影片標題"],
+      answer: "等同於 Word 中的「頁碼」功能",
+      hint: "在「插入 → 頁首及頁尾」中勾選即可。",
+      explain: "PowerPoint 的「投影片編號」即等同於文件的頁碼功能。"
+    },
+    {
+      id: "p_mcq18",
+      q: "在 PowerPoint 中，「複製投影片」適合在什麼情況使用？",
+      options: [
+        "當需要建立兩張包含類似內容和版面配置的投影片時",
+        "當需要刪除多餘的投影片時",
+        "當需要設定排練計時時",
+        "當需要移除圖片背景時"
+      ],
+      answer: "當需要建立兩張包含類似內容和版面配置的投影片時",
+      hint: "先做好一張共用版面，再複製出複本進行個別微調。",
+      explain: "複製投影片可快速建立相同內容與版面配置的複本，節省重複排版時間。"
+    },
+    {
+      id: "p_mcq20",
+      q: "在 PowerPoint「圖片格式 → 色彩」中，若想讓圖片的單色背景變成透明，應點選哪一個選項？",
+      options: ["設定透明色彩", "色彩飽和度", "圖片色彩選項", "重新著色"],
+      answer: "設定透明色彩",
+      hint: "去背功能常用選項，點選後再點擊圖片背景色即可。",
+      explain: "點選「設定透明色彩」後，再用畫筆點擊圖片背景色即可將其設為透明。"
+    },
+    {
+      id: "p_mcq21",
+      q: "在 PowerPoint 的「儲存檔案」與「另存新檔」之間，下列描述何者正確？",
+      options: [
+        "「儲存檔案」更新至目前檔案；「另存新檔」會另外多儲存一份檔案",
+        "兩者功能完全相同",
+        "「另存新檔」會刪除原本的檔案",
+        "「儲存檔案」只能存成 PDF"
+      ],
+      answer: "「儲存檔案」更新至目前檔案；「另存新檔」會另外多儲存一份檔案",
+      hint: "若不想覆蓋原本檔案，請使用「另存新檔」。",
+      explain: "「儲存檔案」會直接覆蓋目前檔案，「另存新檔」則會另外建立一份新檔案。"
+    },
+    {
+      id: "p_mcq22",
+      q: "在 PowerPoint 的「排練及計時」過程中，排練工具列上「不會」直接顯示下列哪一項資訊？",
+      options: ["簡報的字數統計", "投影片時間", "簡報的總時間", "暫停與重複按鈕"],
+      answer: "簡報的字數統計",
+      hint: "排練工具列專注於時間控制與切換投影片。",
+      explain: "排練工具列提供「下一張」、「暫停」、「投影片時間」、「重複」與「簡報的總時間」。"
+    },
+    {
+      id: "p_mcq23",
+      q: "進行簡報排練時，下列哪一項做法是簡報中建議的良好習慣？",
+      options: [
+        "在即將發表的空間使用實際設備實地排練，並預留問答時間",
+        "只在腦中默背，不需要計時",
+        "排練時不必檢查投影設備",
+        "完全不要找任何人聽取意見"
+      ],
+      answer: "在即將發表的空間使用實際設備實地排練，並預留問答時間",
+      hint: "觀眾的意見回應有助於找出需要在實際簡報前修訂的地方。",
+      explain: "簡報建議預留充足時間（含問答）、在實地空間使用實際設備排練，並邀請至少一兩人在場給予回饋。"
+    },
+    {
+      id: "p_mcq24",
+      q: "在 PowerPoint 簡報放映的「開始投影片放映」群組中，想要從「第 1 張投影片」開始放映，應點擊哪一個按鈕？",
+      options: ["從首張投影片", "從目前投影片", "排練計時", "自訂投影片放映"],
+      answer: "從首張投影片",
+      hint: "位於「投影片放映」頁籤最左側。",
+      explain: "「從首張投影片」會從第 1 張開始播放；「從目前投影片」則從當前選取頁面開始。"
+    },
+    {
+      id: "p_mcq25",
+      q: "在 PowerPoint 的「投影片放映 → 設定」群組中，哪一個選項用於「在播放期間讓演講者螢幕顯示備忘稿與計時，而觀眾只看到投影片」？",
+      options: ["使用簡報者檢視畫面", "隱藏投影片", "播放旁白", "顯示媒體控制項"],
+      answer: "使用簡報者檢視畫面",
+      hint: "位於監視器設定下方。",
+      explain: "勾選「使用簡報者檢視畫面」即可在雙螢幕環境下享有演講者專屬控制畫面。"
+    },
+    {
+      id: "p_mcq30",
+      q: "在 PowerPoint 動畫設定中，「期間（Duration）」與「延遲（Delay）」這兩個時間設定有何差別？",
+      options: [
+        "期間是動畫播放的快慢長度；延遲是觸發後等待多久才開始播放",
+        "兩者完全相同",
+        "延遲是動畫播放的速度",
+        "期間只能用於轉場效果，不能用於動畫"
+      ],
+      answer: "期間是動畫播放的快慢長度；延遲是觸發後等待多久才開始播放",
+      hint: "期間越短代表動畫越快完成。",
+      explain: "「期間」決定動畫本身持續幾秒，「延遲」則決定開始前的等待秒數。"
+    },
+    {
+      id: "p_mcq31",
+      q: "在 PowerPoint「設計 → 投影片大小」中，若想把寬螢幕比例改回舊式方正比例，應選擇哪一個選項？",
+      options: ["標準（4:3）", "寬螢幕（16:9）", "A4 橫向", "直式（9:16）"],
+      answer: "標準（4:3）",
+      hint: "PowerPoint 內建兩個主要預設比例。",
+      explain: "內建比例為「標準（4:3）」與「寬螢幕（16:9）」，亦可透過「自訂投影片大小」調整。"
+    },
+    {
+      id: "p_mcq32",
+      q: "在 PowerPoint「常用 → 投影片 → 版面配置」中，點狀框線用來預設填寫標題與內容的區域稱為什麼？",
+      options: ["版面配置區", "投影片縮圖", "備忘稿區", "母片窗格"],
+      answer: "版面配置區",
+      hint: "通常會顯示「按一下以新增標題」。",
+      explain: "版面配置區（Placeholder）是投影片上預先劃分好、用來填寫文字或插入物件的區塊。"
+    },
+    {
+      id: "p_mcq33",
+      q: "在 PowerPoint 中，若想在「所有投影片」的背景都隱藏佈景主題原有的裝飾圖形（只留底色），可以在「設定背景格式」中勾選哪一項？",
+      options: ["隱藏背景圖形", "實心填滿", "全部套用", "標題投影片中不顯示"],
+      answer: "隱藏背景圖形",
+      hint: "位於四種填滿方式選項的正下方。",
+      explain: "勾選「隱藏背景圖形」後，投影片母片中的裝飾圖案會暫時隱藏。"
+    },
+    {
+      id: "p_mcq34",
+      q: "在 PowerPoint 播放期間，若使用「設定放映方式」中的「觀眾自行瀏覽（視窗）」，簡報會以什麼形式播放？",
+      options: ["以獨立視窗模式播放，觀眾可自行操作換頁", "強制全螢幕鎖定", "自動輸出成影片檔", "直接列印成講義"],
+      answer: "以獨立視窗模式播放，觀眾可自行操作換頁",
+      hint: "適合放在電腦上給觀眾自己閱讀。",
+      explain: "「放映類型」包含：由演講者簡報（全螢幕）、觀眾自行瀏覽（視窗）、在資訊站瀏覽（全螢幕）。"
+    },
+    {
+      id: "p_mcq35",
+      q: "在 PowerPoint 的「設計」頁籤中，哪一項功能可以讓使用者一鍵套用一組預設的色彩、字型與視覺風格到簡報上？",
+      options: ["佈景主題", "動畫窗格", "新增節", "排練計時"],
+      answer: "佈景主題",
+      hint: "位於「設計」頁籤左側的一大排預覽縮圖。",
+      explain: "「佈景主題」包含成套的色彩、字型與效果，能快速統一並美化整份簡報。"
+    }
+  ];
+
+  const pptFillBank = [
+    {
+      id: "p_fill1",
+      desc: "PowerPoint 2007 以後版本的預設簡報副檔名是什麼？（請填寫 4 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "PPTX",
+      hint: "如簡報範例「7_準備展示效果.????」。",
+      explain: ".pptx 為 PowerPoint 的預設簡報檔案格式。"
+    },
+    {
+      id: "p_fill2",
+      desc: "PPT可以將文件轉換為便攜式文件，它能跨平台保留字體與排版，它的副檔名是什麼？（不含小數點）：",
+      prefix: ".", suffix: "", answer: "PDF",
+      hint: "Portable Document Format。",
+      explain: "PDF 具有跨平台一致性、穩定性、安全性與檔案小巧等優點。"
+    },
+    {
+      id: "p_fill3",
+      desc: "在 PowerPoint 中，預設寬螢幕投影片的長寬比例為 16:?（請填寫數字）：",
+      prefix: "16:", suffix: "", answer: "9",
+      hint: "常見的現代螢幕比例。",
+      explain: "寬螢幕比例為 16:9（33.867 × 19.05 公分）。"
+    },
+    {
+      id: "p_fill4",
+      desc: "在 PowerPoint 中，傳統「標準」投影片的長寬比例為 ?:3（請填寫數字）：",
+      prefix: "", suffix: ":3", answer: "4",
+      hint: "舊式投影機與螢幕的比例。",
+      explain: "PowerPoint 內建兩種常見比例：標準（4:3）與寬螢幕（16:9）。"
+    },
+    {
+      id: "p_fill5",
+      desc: "PowerPoint 舊版簡報（2003 以前）的預設副檔名是什麼？（3 個字母，不含小數點）：",
+      prefix: ".", suffix: "", answer: "PPT",
+      hint: ".pptx 去掉最後的 x。",
+      explain: ".ppt 是舊版 PowerPoint 格式，新版預設為 .pptx。"
+    },
+    {
+      id: "p_fill8",
+      desc: "PowerPoint 簡報「講義」列印版面配置中，單頁最多可水平列印幾張投影片？（請填寫數字）：",
+      prefix: "", suffix: " 張水平投影片", answer: "9",
+      hint: "選項有 1、2、3、4、6、? 張。",
+      explain: "講義列印提供 1、2、3、4、6、9 張水平投影片等配置。"
+    },
+    {
+      id: "p_fill9",
+      desc: "在 PowerPoint「設計 → 投影片大小」中，內建提供幾種常見的投影片長寬比例？（標準與寬螢幕，請填寫數字）：",
+      prefix: "", suffix: " 種", answer: "2",
+      hint: "4:3 與 16:9。",
+      explain: "PowerPoint 內建兩種常見比例：標準（4:3）與寬螢幕（16:9）。"
+    },
+    {
+      id: "p_fill11",
+      desc: "在 PowerPoint「設定放映方式」中，可勾選「連續放映到按下 ___ 為止」（3 個字母按鍵名稱）：",
+      prefix: "", suffix: "", answer: "ESC",
+      hint: "鍵盤最左上角按鍵。",
+      explain: "此選項常搭配資訊站瀏覽模式使用，直到按下 Esc 才結束放映。"
+    },
+    {
+      id: "p_fill13",
+      desc: "在 PowerPoint「轉場」時間控制範例中，持續時間顯示為 02.00 代表幾秒？（請填寫整數）：",
+      prefix: "", suffix: " 秒", answer: "2",
+      hint: "小數點左邊的數字。",
+      explain: "02.00 代表該轉場效果持續 2 秒。"
+    },
+    {
+      id: "p_fill14",
+      desc: "在 PowerPoint「列印 → 講義」中，哪一種數量配置會在每張投影片右側自動附上空白橫線供觀眾做筆記？（請填寫數字）：",
+      prefix: "", suffix: " 張投影片", answer: "3",
+      hint: "1、2、?、4、6、9。",
+      explain: "選擇「3 張投影片」講義版面配置時，右側會自動保留橫線筆記區。"
+    },
+    {
+      id: "p_fill19",
+      desc: "在 PowerPoint「列印 → 講義」選項中，每頁「最少」可以列印幾張投影片？（請填寫數字）：",
+      prefix: "", suffix: " 張投影片", answer: "1",
+      hint: "正整數最小值。",
+      explain: "講義選項從最少 1 張到最多 9 張水平投影片。"
+    },
+    {
+      id: "p_fill20",
+      desc: "在 PowerPoint「設計 → 設定背景格式」中，透明度設定的最小值是幾 %？（代表完全不透明，請填寫數字）：",
+      prefix: "", suffix: "%", answer: "0",
+      hint: "0% 為完全不透明，100% 為完全透明。",
+      explain: "透明度為 0% 代表實心不透明顯示。"
+    },
+    {
+      id: "p_fill21",
+      desc: "在 PowerPoint「設計 → 設定背景格式」中，透明度設定的最大值是幾 %？（代表完全透明，請填寫數字）：",
+      prefix: "", suffix: "%", answer: "100",
+      hint: "百分比最大值。",
+      explain: "透明度為 100% 代表完全看不見背景填滿色。"
+    },
+    {
+      id: "p_fill22",
+      desc: "在 PowerPoint 中，寬螢幕（16:9）投影片寬度比例數字為 ? : 9（請填寫數字）：",
+      prefix: "", suffix: ":9", answer: "16",
+      hint: "常見寬螢幕比例。",
+      explain: "寬螢幕比例為 16:9。"
+    },
+    {
+      id: "p_fill23",
+      desc: "在 PowerPoint 中，傳統標準（4:3）投影片高度比例數字為 4 : ?（請填寫數字）：",
+      prefix: "4:", suffix: "", answer: "3",
+      hint: "舊式投影機比例。",
+      explain: "標準比例為 4:3。"
+    },
+    {
+      id: "p_fill24",
+      desc: "在 PowerPoint 動畫設定中，若希望動畫立即開始播放、沒有等待時間，延遲時間應設為幾秒？（請填寫數字）：",
+      prefix: "00.0", suffix: " 秒", answer: "0",
+      hint: "不等待即為 0 秒。",
+      explain: "延遲設為 00.00 代表動畫觸發後立即播放。"
+    },
+    {
+      id: "p_fill26",
+      desc: "在 PowerPoint 中，「投影片大小」視窗預設的「投影片編號起始值」通常是從幾號開始？（請填寫數字）：",
+      prefix: "", suffix: "", answer: "1",
+      hint: "第一頁的頁碼。",
+      explain: "投影片編號預設從 1 開始遞增。"
+    },
+    {
+      id: "p_fill27",
+      desc: "在 PowerPoint「列印 → 講義」中，若一頁印出 6 張水平投影片，共排成 3 列，請問每列有幾張投影片？（請填寫數字）：",
+      prefix: "每列 ", suffix: " 張", answer: "2",
+      hint: "6 ÷ 3 = ?",
+      explain: "6 張水平投影片排列為 2 欄 × 3 列。"
+    },
+    {
+      id: "p_fill28",
+      desc: "在 PowerPoint「列印 → 講義」中，若一頁印出 9 張水平投影片，共排成 3 列，請問每列有幾張投影片？（請填寫數字）：",
+      prefix: "每列 ", suffix: " 張", answer: "3",
+      hint: "9 ÷ 3 = ?",
+      explain: "9 張水平投影片排列為 3 欄 × 3 列。"
+    },
+    {
+      id: "p_fill29",
+      desc: "在 PowerPoint 中，「講義」列印版面配置若要放兩排各 3 張投影片，一頁總共會印出幾張投影片？（請填寫數字）：",
+      prefix: "", suffix: " 張水平投影片", answer: "6",
+      hint: "2 × 3 = ?",
+      explain: "6 張水平投影片是課程講義非常實用的列印配置。"
+    },
+    {
+      id: "p_fill30",
+      desc: "在 PowerPoint 中，「講義」列印版面配置若要放兩排各 2 張投影片，一頁總共會印出幾張投影片？（請填寫數字）：",
+      prefix: "", suffix: " 張水平投影片", answer: "4",
+      hint: "2 × 2 = ?",
+      explain: "4 張水平投影片能兼顧紙張節省與內容清晰度。"
+    },
+    {
+      id: "p_fill31",
+      desc: "在 PowerPoint「列印」設定中，預設的列印「份數」為幾份？（請填寫數字）：",
+      prefix: "份數：", suffix: "", answer: "1",
+      hint: "最小列印份數。",
+      explain: "PowerPoint 列印視窗中預設份數為 1 份。"
+    }
+  ];
+
+
+  // 澳門特色咖啡店季度營運績效評估表（一次過填寫全部 20 格 H2:K6，支援點選、輸入與下拉填寫）
+  const CAFE_COLS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
+  const CAFE_MAX_ROW = 13;
+  const CAFE_STORE_ROWS = [2, 3, 4, 5, 6];
+  const CAFE_FORMULA_COLS = ["H", "I", "J", "K"];
+  const CAFE_ALL_20_TARGETS = [
+    "H2", "I2", "J2", "K2",
+    "H3", "I3", "J3", "K3",
+    "H4", "I4", "J4", "K4",
+    "H5", "I5", "J5", "K5",
+    "H6", "I6", "J6", "K6"
+  ];
+
+  const CAFE_STORES = [
+    { row: 2, code: "CA001", name: "大三巴文創咖啡", area: "澳門半島", q1: 58000, q2: 62000, q3: 71000, q4: 65000 },
+    { row: 3, code: "CA002", name: "葡式風味館",     area: "氹仔",     q1: 45000, q2: 48000, q3: 52000, q4: 49000 },
+    { row: 4, code: "CA003", name: "南灣湖畔角落",   area: "澳門半島", q1: 72000, q2: 69000, q3: 75000, q4: 81000 },
+    { row: 5, code: "CA004", name: "官也街小茶館",   area: "氹仔",     q1: 39000, q2: 42000, q3: 41000, q4: 46000 },
+    { row: 6, code: "CA005", name: "路環拾光咖啡",   area: "路環",     q1: 61000, q2: 63000, q3: 68000, q4: 74000 }
+  ];
+
+  const CAFE_TIERS = [
+    { row: 9,  low: 0,     high: 45000,  label: "需加強推廣" },
+    { row: 10, low: 45001, high: 55000,  label: "營運穩定" },
+    { row: 11, low: 55001, high: 65000,  label: "表現良好" },
+    { row: 12, low: 65001, high: 75000,  label: "績效優異" },
+    { row: 13, low: 75001, high: 999999, label: "頂尖旗艦" }
+  ];
+
+  function parseCafeCell(cid) {
+    const m = /^\$?([A-K])\$?(\d+)$/i.exec(String(cid || "").trim());
+    if (!m) return null;
+    const col = m[1].toUpperCase();
+    const row = parseInt(m[2], 10);
+    if (row < 1 || row > CAFE_MAX_ROW) return null;
+    return { col, colIndex: CAFE_COLS.indexOf(col), row };
+  }
+
+
+  function normalizeCafeRange(cidA, cidB) {
+    const a = parseCafeCell(cidA);
+    const b = parseCafeCell(cidB);
+    if (!a || !b) return `${cidA}:${cidB}`;
+    const minC = Math.min(a.colIndex, b.colIndex);
+    const maxC = Math.max(a.colIndex, b.colIndex);
+    const minR = Math.min(a.row, b.row);
+    const maxR = Math.max(a.row, b.row);
+    if (minC === maxC && minR === maxR) return `${CAFE_COLS[minC]}${minR}`;
+    return `${CAFE_COLS[minC]}${minR}:${CAFE_COLS[maxC]}${maxR}`;
+  }
+
+  function normalizeFormulaRanges(normStr) {
+    return String(normStr || "").replace(/([A-K]\d+):([A-K]\d+)/g, (_, a, b) => normalizeCafeRange(a, b));
+  }
+
+  function isCafeTargetCell(cid) {
+    const p = parseCafeCell(cid);
+    return !!(p && CAFE_STORE_ROWS.includes(p.row) && CAFE_FORMULA_COLS.includes(p.col));
+  }
+
+  function getCafeStaticValue(cid) {
+    const map = {
+      B1: "店名", C1: "地區", D1: "第一季", E1: "第二季", F1: "第三季", G1: "第四季",
+      H1: "年度總營業額", I1: "平均每季營業額", J1: "營運級距說明", K1: "營運表現排名",
+      A8: "級距下限", B8: "級距上限", C8: "營運狀態說明"
+    };
+    if (map[cid] !== undefined) return map[cid];
+
+    for (const s of CAFE_STORES) {
+      if (cid === `A${s.row}`) return s.code;
+      if (cid === `B${s.row}`) return s.name;
+      if (cid === `C${s.row}`) return s.area;
+      if (cid === `D${s.row}`) return s.q1;
+      if (cid === `E${s.row}`) return s.q2;
+      if (cid === `F${s.row}`) return s.q3;
+      if (cid === `G${s.row}`) return s.q4;
+    }
+
+    for (const t of CAFE_TIERS) {
+      if (cid === `A${t.row}`) return t.low;
+      if (cid === `B${t.row}`) return t.high;
+      if (cid === `C${t.row}`) return t.label;
+    }
+
+    return "";
+  }
+
+  function getCafeExpectedValue(cellId) {
+    const p = parseCafeCell(cellId);
+    if (!p || !CAFE_STORE_ROWS.includes(p.row)) return "";
+    const st = CAFE_STORES.find(s => s.row === p.row);
+    if (!st) return "";
+    const sumVal = st.q1 + st.q2 + st.q3 + st.q4;
+    const avgVal = Number((sumVal / 4).toFixed(2));
+    if (p.col === "H") return sumVal;
+    if (p.col === "I") return avgVal;
+    if (p.col === "J") {
+      let matched = CAFE_TIERS[0].label;
+      for (const t of CAFE_TIERS) {
+        if (avgVal >= t.low) matched = t.label;
+      }
+      return matched;
+    }
+    if (p.col === "K") {
+      const allAvgs = CAFE_STORES.map(x => (x.q1 + x.q2 + x.q3 + x.q4) / 4);
+      const rank = 1 + allAvgs.filter(v => v > avgVal).length;
+      return rank;
+    }
+    return "";
+  }
+
+  function evaluateCafeFormula(cellId, formulaStr, storeMap) {
+    const raw = toHalfWidth(String(formulaStr || "")).trim();
+    if (!raw) return getCafeStaticValue(cellId);
+    if (!raw.startsWith("=")) {
+      const num = Number(raw);
+      return (!Number.isNaN(num) && raw !== "") ? num : raw;
+    }
+
+    const p = parseCafeCell(cellId);
+    if (!p) return "#NAME?";
+    const r = p.row;
+    const st = CAFE_STORES.find(s => s.row === r);
+    const sumVal = st ? (st.q1 + st.q2 + st.q3 + st.q4) : 0;
+    const avgVal = sumVal / 4;
+    const norm = normalizeFormulaRanges(normFormula(raw));
+
+    if (norm === `=SUM(D${r}:G${r})` || (norm.startsWith("=SUM(") && norm.includes(`D${r}`) && norm.includes(`G${r}`))) {
+      return sumVal;
+    }
+    if (norm === `=AVERAGE(D${r}:G${r})` || (norm.startsWith("=AVERAGE(") && norm.includes(`D${r}`) && norm.includes(`G${r}`))) {
+      return avgVal;
+    }
+    if (norm.startsWith("=VLOOKUP(") && norm.includes(`I${r}`) && (norm.includes("A8:C13") || norm.includes("A9:C13")) && norm.includes(",3")) {
+      return getCafeExpectedValue(`J${r}`);
+    }
+    if ((norm.startsWith("=RANK.EQ(") || norm.startsWith("=RANK(")) && norm.includes(`I${r}`) && (norm.includes("I2:I6") || norm.includes("I6:I2"))) {
+      return getCafeExpectedValue(`K${r}`);
+    }
+
+    if (st) {
+      const expr = norm.slice(1).replace(/[D-G]\d+/g, (ref) => {
+        const rm = /^([D-G])([2-6])$/.exec(ref);
+        if (!rm) return "0";
+        const rowObj = CAFE_STORES.find(x => x.row === parseInt(rm[2], 10));
+        if (!rowObj) return "0";
+        const qMap = { D: rowObj.q1, E: rowObj.q2, F: rowObj.q3, G: rowObj.q4 };
+        return String(qMap[rm[1]] ?? 0);
+      });
+      if (/^[0-9+\-*/().]+$/.test(expr)) {
+        try {
+          const val = Function(`"use strict"; return (${expr});`)();
+          if (typeof val === "number" && Number.isFinite(val)) {
+            return p.col === "I"
+              ? Number(val.toFixed(2))
+              : val;
+          }
+        } catch (_) {}
+      }
+    }
+    return "#NAME?";
+  }
+
+  function validateCafeCell(cellId, formulaStr) {
+    const norm = normalizeFormulaRanges(normFormula(String(formulaStr || "")));
+    if (!norm.startsWith("=")) return false;
+    const p = parseCafeCell(cellId);
+    if (!p || !CAFE_STORE_ROWS.includes(p.row) || !CAFE_FORMULA_COLS.includes(p.col)) return false;
+    const r = p.row;
+    if (p.col === "H") {
+      return norm === `=SUM(D${r}:G${r})` || (norm.startsWith("=SUM(") && norm.includes(`D${r}`) && norm.includes(`G${r}`));
+    }
+    if (p.col === "I") {
+      return norm === `=AVERAGE(D${r}:G${r})` || (norm.startsWith("=AVERAGE(") && norm.includes(`D${r}`) && norm.includes(`G${r}`));
+    }
+    if (p.col === "J") {
+      return norm.startsWith("=VLOOKUP(") && norm.includes(`I${r}`) && (norm.includes("A8:C13") || norm.includes("A9:C13")) && norm.includes(",3");
+    }
+    if (p.col === "K") {
+      return (norm.startsWith("=RANK.EQ(") || norm.startsWith("=RANK(")) && norm.includes(`I${r}`) && (norm.includes("I2:I6") || norm.includes("I6:I2"));
+    }
+    return false;
+  }
+
+  function shiftCafeFormulaRows(formulaStr, deltaRows) {
+    const half = toHalfWidth(String(formulaStr || ""));
+    if (!half.startsWith("=")) return half;
+    return half.replace(/(\$?[A-K])(\$?)(\d+)/gi, (match, colPart, rowDollar, rowNumStr) => {
+      if (rowDollar === "$") return match;
+      return `${colPart}${parseInt(rowNumStr, 10) + deltaRows}`;
+    });
+  }
+
+  function formatCafeDisplay(cid, val, storeMap) {
+    const rawStr = storeMap && storeMap[cid] !== undefined ? String(storeMap[cid]).trim() : "";
+    if (rawStr.startsWith("=")) {
+      const ev = evaluateCafeFormula(cid, rawStr);
+      if (ev === "" || ev === undefined) return "";
+      if (typeof ev === "number") return ev.toLocaleString("en-US");
+      return String(ev);
+    }
+    if (rawStr !== "") return rawStr;
+    if (typeof val === "number") return val.toLocaleString("en-US");
+    return val === undefined || val === null ? "" : String(val);
+  }
+
+  function renderCafeSheet() {
+    lastQuestionId = "CAFE_20_CELLS";
+    const fb = document.getElementById("feedback");
+    if (fb) { fb.className = "feedback"; fb.innerText = ""; }
+    const cafeFormulaMap = {};
+    const checkStatusMap = {};
+    let activeTargetCid = "H2";
+    let refDragStart = null;
+    let refDragEnd = null;
+    let refFirstCell = null;
+    let refBaseFormula = "";
+    let fillDragStart = null;
+    let fillDragEnd = null;
+
+    currentQ = {
+      type: "cafe_20",
+      software: "excel",
+      id: "CAFE_20_CELLS",
+      targets: CAFE_ALL_20_TARGETS,
+      hint: "函數簡介：\n• SUM(範圍)：計算指定範圍內數值的總和（H 欄：=SUM(D列:G列)）\n• AVERAGE(範圍)：計算指定範圍內數值的平均值（I 欄：=AVERAGE(D列:G列)）\n• VLOOKUP(查詢值, 對照表, 欄序號, 比對方式)：依查詢值在對照表查找對應欄位結果，TRUE 為區間比對（J 欄：=VLOOKUP(I列,$A$9:$C$13,3,TRUE)）\n• RANK.EQ(數值, 範圍, [排序])：計算數值在範圍內的排名，0 或省略為由大到小（K 欄：=RANK.EQ(I列,$I$2:$I$6)）\n填好一格後可拖曳右下角「+」控點或點「向下填寫此欄」完成向下填寫。"
+    };
+
+    document.getElementById("qBadge").innerText = "🖱️ 操作題";
+    document.getElementById("missionText").innerHTML =
+      "請在綠色儲存格（<b>H2:K6</b> 共 <b>20 格</b>）填入對應公式：<b>H</b> 欄為年度總營業額、<b>I</b> 欄為平均每季營業額、<b>J</b> 欄為營運級距說明、<b>K</b> 欄為營運表現排名。點選目標格後可在格內或上方 <code>fx</code> 列輸入，輸入「=」後點選或拖曳數據格可帶入座標；填好某格後可拖曳右下角「+」號或按「向下填寫此欄」自動填入同欄下方儲存格。";
+
+    let rowsHtml = "";
+    for (let r = 1; r <= CAFE_MAX_ROW; r++) {
+      rowsHtml += `<tr><td class="row-hdr">${r}</td>`;
+      CAFE_COLS.forEach((col) => {
+        const cid = `${col}${r}`;
+        const staticVal = getCafeStaticValue(cid);
+        const isTarget = isCafeTargetCell(cid);
+
+        if (isTarget) {
+          rowsHtml += `
+            <td class="target-cell cafe-cell" id="cell-${cid}" data-id="${cid}" style="padding:0;min-width:98px;position:relative;">
+              <input type="text" class="cafe-multi-input" id="cafeInp-${cid}" data-cid="${cid}" autocomplete="off" spellcheck="false" placeholder="${cid}" style="width:100%;height:34px;border:none;padding:4px 6px;background:transparent;font-family:ui-monospace,Menlo,monospace;font-size:13px;text-align:center;outline:none;">
+              <span class="cafe-live-val" id="cafeVal-${cid}" style="display:block;font-size:11.5px;color:#14532d;min-height:14px;padding:0 4px 3px;pointer-events:none;"></span>
+            </td>`;
+        } else {
+          const isHdrRow = (r === 1 && CAFE_COLS.indexOf(col) >= 1);
+          const isLookupHdr = (r === 8 && CAFE_COLS.indexOf(col) <= 2);
+          const isLow = false;
+          let extraStyle = "";
+          if (isHdrRow) extraStyle = "background:var(--mint);color:#14532d;font-weight:700;";
+          else if (isLookupHdr) extraStyle = "background:var(--cream);color:#78350f;font-weight:700;";
+          else if (isLow) extraStyle = "background:var(--danger-bg);color:var(--danger-text);font-weight:700;";
+          const textVal = typeof staticVal === "number" ? staticVal.toLocaleString("en-US") : String(staticVal);
+          rowsHtml += `<td class="data-cell cafe-cell" id="cell-${cid}" data-id="${cid}" style="${extraStyle}">${textVal}</td>`;
+        }
+      });
+      rowsHtml += `</tr>`;
+    }
+
+    document.getElementById("questionArea").innerHTML = `
+      <div class="cafe-active-bar">
+        <span class="cafe-active-pill" id="cafeCurCellPill">目前目標格：H2</span>
+        <span id="cafeFillCountText">已填寫：0 / 20 格</span>
+      </div>
+      <div class="formula-bar">
+        <div class="cell-name" id="cafeFxCellName">H2</div>
+        <div class="fx-label">fx</div>
+        <input type="text" id="fxInput" placeholder="請在此處或綠色儲存格輸入公式" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="symbol-bar">
+        <button type="button" class="sym-btn" id="cafeS_eq">=</button>
+        <button type="button" class="sym-btn" id="cafeS_lp">(</button>
+        <button type="button" class="sym-btn" id="cafeS_rp">)</button>
+        <button type="button" class="sym-btn" id="cafeS_com">,</button>
+        <button type="button" class="sym-btn" id="cafeS_col">:</button>
+        <button type="button" class="sym-btn" id="cafeS_dol">$</button>
+        <button type="button" class="sym-btn" id="cafeS_qt">"</button>
+        <button type="button" class="sym-btn f4-btn" id="cafeS_f4">🔒 F4($)</button>
+        <button type="button" class="sym-btn f4-btn" id="cafeS_filldown">⬇ 向下填寫此欄</button>
+        <button type="button" class="sym-btn" id="cafeS_bk">⌫</button>
+      </div>
+      <div class="table-wrap">
+        <table id="sheetTable">
+          <thead>
+            <tr>
+              <th class="row-hdr"></th>
+              ${CAFE_COLS.map(c => `<th>${c}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+
+    const fxInput = document.getElementById("fxInput");
+    const fxCellName = document.getElementById("cafeFxCellName");
+    const curCellPill = document.getElementById("cafeCurCellPill");
+    const fillCountText = document.getElementById("cafeFillCountText");
+    activeFormulaInput = fxInput;
+
+    function refreshAllCafeCells() {
+      let filled = 0;
+      CAFE_ALL_20_TARGETS.forEach((cid) => {
+        const val = cafeFormulaMap[cid] ?? "";
+        if (String(val).trim() !== "") filled++;
+        const inp = document.getElementById(`cafeInp-${cid}`);
+        if (inp && inp.value !== val) inp.value = val;
+        const valSpan = document.getElementById(`cafeVal-${cid}`);
+        if (valSpan) {
+          if (String(val).trim().startsWith("=")) {
+            const ev = evaluateCafeFormula(cid, val);
+            valSpan.textContent = ev === "" || ev === undefined ? "" : "= " + (typeof ev === "number" ? ev.toLocaleString("en-US") : ev);
+          } else {
+            valSpan.textContent = "";
+          }
+        }
+        const td = document.getElementById(`cell-${cid}`);
+        if (td) {
+          td.classList.remove("cell-ok", "cell-err");
+          if (checkStatusMap[cid] === "ok") td.classList.add("cell-ok");
+          else if (checkStatusMap[cid] === "err") td.classList.add("cell-err");
+        }
+      });
+      if (fillCountText) fillCountText.textContent = `已填寫：${filled} / 20 格`;
+
+      // 高亮目前公式參照的儲存格
+      document.querySelectorAll("#sheetTable td.ref-highlight").forEach(td => td.classList.remove("ref-highlight"));
+      const curF = normFormula(fxInput.value || "");
+      if (curF.startsWith("=")) {
+        const matches = curF.match(/\$?[A-K]\$?\d+(?::\$?[A-K]\$?\d+)?/g);
+        if (matches) {
+          matches.forEach((tok) => {
+            if (tok.includes(":")) {
+              const parts = tok.replace(/\$/g, "").split(":");
+              const a = parseCafeCell(parts[0]);
+              const b = parseCafeCell(parts[1]);
+              if (a && b) {
+                for (let r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++) {
+                  for (let c = Math.min(a.colIndex, b.colIndex); c <= Math.max(a.colIndex, b.colIndex); c++) {
+                    document.getElementById(`cell-${CAFE_COLS[c]}${r}`)?.classList.add("ref-highlight");
+                  }
+                }
+              }
+            } else {
+              const p = parseCafeCell(tok);
+              if (p) document.getElementById(`cell-${p.col}${p.row}`)?.classList.add("ref-highlight");
+            }
+          });
+        }
+      }
+    }
+
+    function selectTarget(cid) {
+      if (!isCafeTargetCell(cid)) return;
+      activeTargetCid = cid;
+      if (fxCellName) fxCellName.textContent = cid;
+      if (curCellPill) curCellPill.textContent = `目前目標格：${cid}`;
+      fxInput.value = cafeFormulaMap[cid] ?? "";
+      const inp = document.getElementById(`cafeInp-${cid}`);
+      if (inp) activeFormulaInput = inp;
+      refreshAllCafeCells();
+    }
+
+    function performFillDownFrom(startCid, endCid) {
+      const pS = parseCafeCell(startCid);
+      const pE = parseCafeCell(endCid);
+      if (!pS || !pE || pS.col !== pE.col || !CAFE_FORMULA_COLS.includes(pS.col)) return 0;
+      const srcFormula = toHalfWidth(cafeFormulaMap[startCid] ?? "").trim();
+      if (!srcFormula) return 0;
+      const minR = Math.min(pS.row, pE.row);
+      const maxR = Math.max(pS.row, pE.row);
+      let count = 0;
+      for (let r = minR; r <= maxR; r++) {
+        if (r === pS.row || !CAFE_STORE_ROWS.includes(r)) continue;
+        const targetCid = `${pS.col}${r}`;
+        cafeFormulaMap[targetCid] = shiftCafeFormulaRows(srcFormula, r - pS.row);
+        delete checkStatusMap[targetCid];
+        count++;
+      }
+      if (count > 0) {
+        selectTarget(`${pS.col}${maxR}`);
+      }
+      return count;
+    }
+
+    // 綁定 20 個目標格輸入框（支援點選／拖曳帶入其他格仔或已填格數據，包含 RANK.EQ 第二參數 I2:I6）
+    CAFE_ALL_20_TARGETS.forEach((cid) => {
+      const inp = document.getElementById(`cafeInp-${cid}`);
+      const td = document.getElementById(`cell-${cid}`);
+      if (!inp || !td) return;
+
+      const isWaitingSecondParam = (formulaStr) => {
+        const half = toHalfWidth(formulaStr || "").trim();
+        return half.startsWith("=") && /[=+\-*/,(]$/.test(half);
+      };
+
+      const startRefDragOnTarget = (e) => {
+        const rect = td.getBoundingClientRect();
+        const atCorner = (rect.right - e.clientX) <= 14 && (rect.bottom - e.clientY) <= 14;
+        if (atCorner) return false;
+        if (activeTargetCid === cid) return false;
+
+        const activeInp = document.getElementById(`cafeInp-${activeTargetCid}`);
+        const baseF = toHalfWidth((activeInp ? activeInp.value : fxInput.value) || "");
+        if (isWaitingSecondParam(baseF) || refDragStart) {
+          e.preventDefault();
+          e.stopPropagation();
+          refDragStart = cid;
+          refDragEnd = cid;
+          refBaseFormula = baseF;
+          refFirstCell = cid;
+          applyRefSelectionToActiveTarget(cid, cid, false);
+          activeInp?.focus();
+          return true;
+        }
+        return false;
+      };
+
+      td.addEventListener("pointerdown", (e) => {
+        const rect = td.getBoundingClientRect();
+        const atCorner = (rect.right - e.clientX) <= 14 && (rect.bottom - e.clientY) <= 14;
+        if (atCorner) return;
+        startRefDragOnTarget(e);
+      });
+
+      inp.addEventListener("pointerdown", (e) => {
+        const rect = td.getBoundingClientRect();
+        const atCorner = (rect.right - e.clientX) <= 14 && (rect.bottom - e.clientY) <= 14;
+        if (atCorner) return;
+        startRefDragOnTarget(e);
+      });
+
+      inp.addEventListener("focus", () => {
+        if (refDragStart) return;
+        activeTargetCid = cid;
+        activeFormulaInput = inp;
+        if (fxCellName) fxCellName.textContent = cid;
+        if (curCellPill) curCellPill.textContent = `目前目標格：${cid}`;
+        fxInput.value = cafeFormulaMap[cid] ?? "";
+        refreshAllCafeCells();
+      });
+
+      inp.addEventListener("input", () => {
+        const conv = toHalfWidth(inp.value);
+        if (conv !== inp.value) {
+          const pos = inp.selectionStart;
+          inp.value = conv;
+          if (pos !== null) inp.setSelectionRange(pos, pos);
+        }
+        cafeFormulaMap[cid] = inp.value;
+        delete checkStatusMap[cid];
+        if (activeTargetCid === cid) fxInput.value = inp.value;
+        refreshAllCafeCells();
+      });
+
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "F4") {
+          e.preventDefault();
+          toggleF4Lock(inp);
+          cafeFormulaMap[cid] = inp.value;
+          if (activeTargetCid === cid) fxInput.value = inp.value;
+          refreshAllCafeCells();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          checkAnswer();
+        }
+      });
+
+      // 右下方出現「+」號，按下並向下拖曳
+      const onMove = (e) => {
+        if (fillDragStart) {
+          td.style.cursor = "crosshair";
+          inp.style.cursor = "crosshair";
+          return;
+        }
+        const rect = td.getBoundingClientRect();
+        const atCorner = (rect.right - e.clientX) <= 14 && (rect.bottom - e.clientY) <= 14;
+        td.style.cursor = atCorner ? "crosshair" : "cell";
+        inp.style.cursor = atCorner ? "crosshair" : "text";
+      };
+      td.addEventListener("mousemove", onMove);
+      inp.addEventListener("mousemove", onMove);
+
+      const onCornerDown = (e) => {
+        const rect = td.getBoundingClientRect();
+        const atCorner = (rect.right - e.clientX) <= 14 && (rect.bottom - e.clientY) <= 14;
+        if (atCorner) {
+          e.preventDefault();
+          e.stopPropagation();
+          selectTarget(cid);
+          fillDragStart = cid;
+          fillDragEnd = cid;
+          document.body.style.cursor = "crosshair";
+        }
+      };
+      td.addEventListener("pointerdown", onCornerDown);
+      inp.addEventListener("pointerdown", onCornerDown);
+
+      td.addEventListener("pointerenter", () => {
+        if (fillDragStart) {
+          const pS = parseCafeCell(fillDragStart);
+          const pCur = parseCafeCell(cid);
+          if (pS && pCur && pS.col === pCur.col && pCur.row >= pS.row && CAFE_STORE_ROWS.includes(pCur.row)) {
+            fillDragEnd = cid;
+            document.querySelectorAll("#sheetTable td.ref-highlight").forEach(x => x.classList.remove("ref-highlight"));
+            for (let r = pS.row; r <= pCur.row; r++) {
+              document.getElementById(`cell-${pS.col}${r}`)?.classList.add("ref-highlight");
+            }
+          }
+        }
+      });
+    });
+
+    function applyRefSelectionToActiveTarget(startCid, endCid, isDragMove) {
+      const activeInp = document.getElementById(`cafeInp-${activeTargetCid}`);
+      const baseF = refBaseFormula || toHalfWidth((activeInp ? activeInp.value : fxInput.value) || "");
+      if (!baseF.startsWith("=")) return;
+
+      const canAppend = /[=+\-*/,(]$/.test(baseF);
+      const endsRangeOrCell = /(\$?[A-K]\$?\d+(?::\$?[A-K]\$?\d+)?)$/i.test(baseF);
+
+      let nextF = baseF;
+      if (!isDragMove) {
+        if (canAppend) {
+          nextF = baseF + startCid;
+          refFirstCell = startCid;
+        } else if (endsRangeOrCell) {
+          nextF = baseF.replace(/\$?[A-K]\$?\d+(?::\$?[A-K]\$?\d+)?$/i, startCid);
+          refFirstCell = startCid;
+        } else {
+          nextF = baseF + startCid;
+          refFirstCell = startCid;
+        }
+      } else {
+        const rangeText = normalizeCafeRange(startCid, endCid);
+        if (canAppend) {
+          nextF = baseF + rangeText;
+        } else if (endsRangeOrCell) {
+          nextF = baseF.replace(/\$?[A-K]\$?\d+(?::\$?[A-K]\$?\d+)?$/i, rangeText);
+        } else {
+          nextF = baseF + rangeText;
+        }
+      }
+
+      fxInput.value = nextF;
+      if (activeInp) activeInp.value = nextF;
+      cafeFormulaMap[activeTargetCid] = nextF;
+      delete checkStatusMap[activeTargetCid];
+      refreshAllCafeCells();
+    }
+
+    // 綁定數據格點選／拖曳帶入參照（支援 VLOOKUP 查閱表 A9:C13、RANK.EQ 範圍等）
+    document.querySelectorAll("#sheetTable td.data-cell").forEach((td) => {
+      const cid = td.dataset.id;
+      td.addEventListener("pointerdown", (e) => {
+        const activeInp = document.getElementById(`cafeInp-${activeTargetCid}`);
+        const curFormula = toHalfWidth((activeInp ? activeInp.value : fxInput.value) || "");
+        if (!curFormula.startsWith("=")) return;
+        e.preventDefault();
+        refDragStart = cid;
+        refDragEnd = cid;
+        refBaseFormula = curFormula;
+        applyRefSelectionToActiveTarget(cid, cid, false);
+      });
+
+      td.addEventListener("pointerenter", () => {
+        if (refDragStart && refDragEnd !== cid) {
+          refDragEnd = cid;
+          applyRefSelectionToActiveTarget(refDragStart, cid, true);
+        }
+      });
+    });
+
+    // 同時讓目標格（如 I2:I6）在拖曳參照時也能被選取成範圍
+    CAFE_ALL_20_TARGETS.forEach((cid) => {
+      const td = document.getElementById(`cell-${cid}`);
+      if (!td) return;
+      td.addEventListener("pointerenter", () => {
+        if (refDragStart && refDragEnd !== cid && activeTargetCid !== cid) {
+          refDragEnd = cid;
+          applyRefSelectionToActiveTarget(refDragStart, cid, true);
+        }
+      });
+    });
+
+    // 全域表格拖曳偵測：不論滑過邊框、文字或輸入框，都能像 Excel 一樣流暢選取範圍
+    const sheetTableEl = document.getElementById("sheetTable");
+    if (sheetTableEl) {
+      sheetTableEl.addEventListener("pointermove", (e) => {
+        if (!refDragStart && !fillDragStart) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const targetTd = el ? el.closest("td.cafe-cell") : null;
+        if (!targetTd) return;
+        const cid = targetTd.dataset.id;
+        if (!cid) return;
+
+        if (refDragStart && refDragEnd !== cid) {
+          refDragEnd = cid;
+          applyRefSelectionToActiveTarget(refDragStart, cid, true);
+        } else if (fillDragStart) {
+          const pS = parseCafeCell(fillDragStart);
+          const pCur = parseCafeCell(cid);
+          if (pS && pCur && pS.col === pCur.col && pCur.row >= pS.row && CAFE_STORE_ROWS.includes(pCur.row)) {
+            fillDragEnd = cid;
+            document.querySelectorAll("#sheetTable td.ref-highlight").forEach(x => x.classList.remove("ref-highlight"));
+            for (let r = pS.row; r <= pCur.row; r++) {
+              document.getElementById(`cell-${pS.col}${r}`)?.classList.add("ref-highlight");
+            }
+          }
+        }
+      });
+    }
+
+    // 頂部 fx 輸入框同步
+    fxInput.addEventListener("input", () => {
+      const conv = toHalfWidth(fxInput.value);
+      if (conv !== fxInput.value) {
+        const pos = fxInput.selectionStart;
+        fxInput.value = conv;
+        if (pos !== null) fxInput.setSelectionRange(pos, pos);
+      }
+      cafeFormulaMap[activeTargetCid] = fxInput.value;
+      delete checkStatusMap[activeTargetCid];
+      refreshAllCafeCells();
+    });
+
+    fxInput.addEventListener("keydown", (e) => {
+      if (e.key === "F4") {
+        e.preventDefault();
+        toggleF4Lock(fxInput);
+        cafeFormulaMap[activeTargetCid] = fxInput.value;
+        refreshAllCafeCells();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        checkAnswer();
+      }
+    });
+
+    // 符號列按鈕
+    const bindCafeSym = (btnId, sym) => {
+      const b = document.getElementById(btnId);
+      if (!b) return;
+      b.addEventListener("click", () => {
+        const targetEl = document.getElementById(`cafeInp-${activeTargetCid}`) || fxInput;
+        const start = targetEl.selectionStart ?? targetEl.value.length;
+        const end = targetEl.selectionEnd ?? targetEl.value.length;
+        const cur = toHalfWidth(targetEl.value);
+        const nextStr = cur.slice(0, start) + sym + cur.slice(end);
+        targetEl.value = nextStr;
+        fxInput.value = nextStr;
+        cafeFormulaMap[activeTargetCid] = nextStr;
+        delete checkStatusMap[activeTargetCid];
+        const nextPos = start + sym.length;
+        targetEl.focus();
+        targetEl.setSelectionRange(nextPos, nextPos);
+        refreshAllCafeCells();
+      });
+    };
+
+    bindCafeSym("cafeS_eq", "=");
+    bindCafeSym("cafeS_lp", "(");
+    bindCafeSym("cafeS_rp", ")");
+    bindCafeSym("cafeS_com", ",");
+    bindCafeSym("cafeS_col", ":");
+    bindCafeSym("cafeS_dol", "$");
+    bindCafeSym("cafeS_qt", '"');
+
+    document.getElementById("cafeS_f4")?.addEventListener("click", () => {
+      const targetEl = document.getElementById(`cafeInp-${activeTargetCid}`) || fxInput;
+      toggleF4Lock(targetEl);
+      cafeFormulaMap[activeTargetCid] = targetEl.value;
+      fxInput.value = targetEl.value;
+      refreshAllCafeCells();
+    });
+
+    document.getElementById("cafeS_filldown")?.addEventListener("click", () => {
+      const pAct = parseCafeCell(activeTargetCid);
+      if (!pAct || !CAFE_FORMULA_COLS.includes(pAct.col)) return;
+      const bottomCid = `${pAct.col}6`;
+      const filledCount = performFillDownFrom(activeTargetCid, bottomCid);
+      const fb = document.getElementById("feedback");
+      if (filledCount > 0) {
+        fb.className = "feedback hint";
+        fb.innerText = `✅ 已將 ${activeTargetCid} 向下填寫至 ${bottomCid}（共 ${filledCount} 格）。`;
+      } else {
+        fb.className = "feedback hint";
+        fb.innerText = `請先在 ${activeTargetCid} 輸入公式，再向下填寫。`;
+      }
+    });
+
+    document.getElementById("cafeS_bk")?.addEventListener("click", () => {
+      const targetEl = document.getElementById(`cafeInp-${activeTargetCid}`) || fxInput;
+      const start = targetEl.selectionStart ?? targetEl.value.length;
+      const end = targetEl.selectionEnd ?? targetEl.value.length;
+      const cur = toHalfWidth(targetEl.value);
+      let nextStr = cur;
+      let nextPos = start;
+      if (start !== end) {
+        nextStr = cur.slice(0, start) + cur.slice(end);
+        nextPos = start;
+      } else if (start > 0) {
+        nextStr = cur.slice(0, start - 1) + cur.slice(start);
+        nextPos = start - 1;
+      }
+      targetEl.value = nextStr;
+      fxInput.value = nextStr;
+      cafeFormulaMap[activeTargetCid] = nextStr;
+      delete checkStatusMap[activeTargetCid];
+      targetEl.focus();
+      targetEl.setSelectionRange(nextPos, nextPos);
+      refreshAllCafeCells();
+    });
+
+    const onGlobalPointerUp = () => {
+      refDragStart = null;
+      refDragEnd = null;
+      refBaseFormula = "";
+      document.body.style.cursor = "";
+      document.querySelectorAll("#sheetTable td.cafe-cell").forEach(td => {
+        td.style.cursor = "cell";
+      });
+      document.querySelectorAll("#sheetTable input.cafe-multi-input").forEach(inp => {
+        inp.style.cursor = "text";
+      });
+
+      if (fillDragStart && fillDragEnd) {
+        const filledCount = performFillDownFrom(fillDragStart, fillDragEnd);
+        if (filledCount > 0) {
+          const fb = document.getElementById("feedback");
+          fb.className = "feedback hint";
+          fb.innerText = `✅ 已向下填寫（Fill In）至 ${fillDragEnd}（共更新 ${filledCount} 格）。`;
+        }
+      }
+      fillDragStart = null;
+      fillDragEnd = null;
+      refreshAllCafeCells();
+    };
+
+    window.addEventListener("pointerup", onGlobalPointerUp);
+
+    currentQ.gradeAll20 = () => {
+      let okCount = 0;
+      const wrongList = [];
+      let anyFilled = false;
+      CAFE_ALL_20_TARGETS.forEach((cid) => {
+        const inp = document.getElementById(`cafeInp-${cid}`);
+        const val = toHalfWidth(String((inp ? inp.value : cafeFormulaMap[cid]) || "")).trim();
+        cafeFormulaMap[cid] = val;
+        if (inp) inp.value = val;
+        if (val !== "") anyFilled = true;
+      });
+      if (!anyFilled) {
+        return { empty: true, okCount: 0, total: 20, wrongList: [] };
+      }
+      CAFE_ALL_20_TARGETS.forEach((cid) => {
+        const ok = validateCafeCell(cid, cafeFormulaMap[cid] || "");
+        checkStatusMap[cid] = ok ? "ok" : "err";
+        if (ok) okCount++;
+        else wrongList.push(cid);
+      });
+      refreshAllCafeCells();
+      return { empty: false, okCount, total: CAFE_ALL_20_TARGETS.length, wrongList };
+    };
+
+    refreshAllCafeCells();
+  }
+
+  let selectedSoftware = ["word", "excel", "ppt"];
+  let selectedTypes = ["sheet", "mcq", "fill"];
+  let currentQ = null;
+  let lastQuestionId = null;
+  // 記錄本次階段已學習過的所有題目 ID（格式如：excel_mcq_mcq1、excel_sheet_SUM）
+  let learnedSet = {
+    word_mcq: new Set(),
+    word_fill: new Set(),
+    excel_mcq: new Set(),
+    excel_fill: new Set(),
+    excel_sheet: new Set(),
+    ppt_mcq: new Set(),
+    ppt_fill: new Set()
+  };
+  let reportedSet = {
+    word_mcq: new Set(),
+    word_fill: new Set(),
+    excel_mcq: new Set(),
+    excel_fill: new Set(),
+    excel_sheet: new Set(),
+    ppt_mcq: new Set(),
+    ppt_fill: new Set()
+  };
+  let selectedMcqOption = null;
+  let score = 0, streak = 0, total = 0;
+  let answeredCurrent = false;
+
+  let isDragging = false, isPointerDown = false;
+  let dragStart = null, dragEnd = null, firstCellId = null, lastFormulaBeforeDrag = "";
+  let activeFormulaInput = null;
+
+  const swMeta = {
+    word: { label: "📘 Word", cls: "sw-word" },
+    excel: { label: "📗 Excel", cls: "sw-excel" },
+    ppt: { label: "📙 PowerPoint", cls: "sw-ppt" }
+  };
+
+  function cycleSingleRef(ref) {
+    const m = ref.match(/^(\$?)([A-Z]+)(\$?)(\d+)$/i);
+    if (!m) return ref;
+    const [, cDollar, col, rDollar, row] = m;
+    const upperCol = col.toUpperCase();
+    if (!cDollar && !rDollar) return `$${upperCol}$${row}`;
+    if (cDollar && rDollar) return `${upperCol}$${row}`;
+    if (!cDollar && rDollar) return `$${upperCol}${row}`;
+    return `${upperCol}${row}`;
+  }
+
+  function toggleF4Lock(inputEl) {
+    const el = inputEl || activeFormulaInput || document.getElementById("fxInput");
+    if (!el) return;
+    const val = el.value;
+    const start = el.selectionStart ?? val.length;
+    const end = el.selectionEnd ?? val.length;
+
+    const refRegex = /\$?[A-Z]+\$?\d+(?::\$?[A-Z]+\$?\d+)?/gi;
+    let match;
+    let targetMatch = null;
+    while ((match = refRegex.exec(val)) !== null) {
+      const mStart = match.index;
+      const mEnd = mStart + match[0].length;
+      if ((start >= mStart && start <= mEnd) || (end >= mStart && end <= mEnd)) {
+        targetMatch = { text: match[0], index: mStart, end: mEnd };
+        break;
+      }
+    }
+    if (!targetMatch) return;
+
+    const newText = targetMatch.text.includes(":")
+      ? targetMatch.text.split(":").map(cycleSingleRef).join(":")
+      : cycleSingleRef(targetMatch.text);
+
+    el.value = val.slice(0, targetMatch.index) + newText + val.slice(targetMatch.end);
+
+    const fxInput = document.getElementById("fxInput");
+    const cellInput = document.getElementById("cellInput");
+    if (fxInput && el !== fxInput) fxInput.value = el.value;
+    if (cellInput && el !== cellInput) cellInput.value = el.value;
+
+    const newPos = targetMatch.index + newText.length;
+    el.focus();
+    el.setSelectionRange(targetMatch.index, newPos);
+    updateHighlights(el.value);
+  }
+
+  function syncSheetOptionVisibility() {
+    const hasExcel = selectedSoftware.includes("excel");
+    const sheetLabel = document.getElementById("sheetTypeLabel");
+    const sheetInput = sheetLabel ? sheetLabel.querySelector("input") : null;
+    if (!sheetLabel || !sheetInput) return;
+
+    if (hasExcel) {
+      sheetLabel.style.display = "inline-flex";
+    } else {
+      sheetLabel.style.display = "none";
+      if (sheetInput.checked) {
+        sheetInput.checked = false;
+        sheetLabel.classList.remove("checked");
+      }
+      // 若取消勾選操作題後無其他題型被勾選，自動勾選「觀念選擇題」
+      const remaining = Array.from(document.querySelectorAll(".qt-input:checked"));
+      if (remaining.length === 0) {
+        const mcqInput = document.querySelector('.qt-input[value="mcq"]');
+        if (mcqInput) {
+          mcqInput.checked = true;
+          mcqInput.closest("label").classList.add("checked");
+        }
+      }
+    }
+    selectedTypes = Array.from(document.querySelectorAll(".qt-input:checked")).map(el => el.value);
+  }
+
+  function onFilterChange(checkbox, kind) {
+    const cls = kind === "sw" ? ".sw-input" : ".qt-input";
+    const allChecked = Array.from(document.querySelectorAll(`${cls}:checked`));
+    if (allChecked.length === 0) { checkbox.checked = true; return; }
+
+    selectedSoftware = Array.from(document.querySelectorAll(".sw-input:checked")).map(el => el.value);
+    syncSheetOptionVisibility();
+
+    document.querySelectorAll(`${cls}`).forEach(el => {
+      el.closest("label").classList.toggle("checked", el.checked);
+    });
+
+    const validPools = getAvailableCombos();
+    if (validPools.length === 0) {
+      checkbox.checked = true;
+      selectedSoftware = Array.from(document.querySelectorAll(".sw-input:checked")).map(el => el.value);
+      syncSheetOptionVisibility();
+      document.querySelectorAll(`${cls}`).forEach(el => {
+        el.closest("label").classList.toggle("checked", el.checked);
+      });
+      return;
+    }
+
+    updateProgressUI();
+    if (currentQ && (!selectedSoftware.includes(currentQ.software) || !selectedTypes.includes(currentQ.type))) {
+      generateQuestion();
+    }
+  }
+
+  // 取得所有有效的「軟件 × 題型」組合（目前操作題僅 Excel 支援）
+  function getAvailableCombos() {
+    const combos = [];
+    selectedSoftware.forEach(sw => {
+      selectedTypes.forEach(qt => {
+        if (qt === "sheet" && sw !== "excel") return;
+        combos.push({ sw, qt });
+      });
+    });
+    return combos;
+  }
+
+  function getPoolKey(sw, qt) {
+    return `${sw}_${qt}`;
+  }
+
+  const EXCEL_SHEET_ROUND_TOTAL = 15;
+  let excelSheetRoundCount = 0; // 本輪已作答的 Excel 操作題數（第 1～10 題各走 1 個函數、第 11 題為 Cafe 20 格綜合題、第 12～15 題再次隨機生成）
+  let recentSheetFns = []; // 記錄最近出過的函數名稱，用來避免前兩題或後兩題出現同考核題目
+
+  function getPoolTotal(sw, qt) {
+    if (qt === "sheet") return EXCEL_SHEET_ROUND_TOTAL;
+    if (sw === "word") return qt === "mcq" ? wordMcqBank.length : wordFillBank.length;
+    if (sw === "ppt") return qt === "mcq" ? pptMcqBank.length : pptFillBank.length;
+    return qt === "mcq" ? mcqBank.length : fillBank.length;
+  }
+
+  function isComboComplete(sw, qt) {
+    const key = getPoolKey(sw, qt);
+    const totalInPool = getPoolTotal(sw, qt);
+    if (qt === "sheet") {
+      return excelSheetRoundCount >= EXCEL_SHEET_ROUND_TOTAL;
+    }
+    return learnedSet[key] && learnedSet[key].size >= totalInPool;
+  }
+
+  function getIncompleteCombos() {
+    return getAvailableCombos().filter(({ sw, qt }) => !isComboComplete(sw, qt));
+  }
+
+  function updateProgressUI() {
+    const tagsEl = document.getElementById("progressTags");
+    const bannerEl = document.getElementById("completionBanner");
+    if (!tagsEl) return;
+
+    const combos = getAvailableCombos();
+    const labelMap = {
+      word_mcq: "Word 選擇題",
+      word_fill: "Word 填充題",
+      excel_mcq: "Excel 選擇題",
+      excel_fill: "Excel 填充題",
+      excel_sheet: "Excel 操作題",
+      ppt_mcq: "PowerPoint 選擇題",
+      ppt_fill: "PowerPoint 填充題"
+    };
+
+    const parts = combos.map(({ sw, qt }) => {
+      const key = getPoolKey(sw, qt);
+      const doneCount = qt === "sheet"
+        ? Math.min(excelSheetRoundCount, EXCEL_SHEET_ROUND_TOTAL)
+        : (learnedSet[key] ? learnedSet[key].size : 0);
+      const totalCount = getPoolTotal(sw, qt);
+      const isDone = isComboComplete(sw, qt);
+      const extraNote = qt === "sheet" ? "（無限隨機）" : "";
+      return `<span class="prog-tag ${isDone ? 'done' : ''}">${labelMap[key]}：${doneCount}/${totalCount}${extraNote}${isDone ? ' ✅' : ''}</span>`;
+    });
+
+    tagsEl.innerHTML = parts.length ? parts.join("") : "請選擇軟件與題型";
+
+    // 若所有目前勾選的軟件與題型都已經連續學完一遍，顯示提示
+    if (bannerEl) {
+      if (combos.length > 0 && getIncompleteCombos().length === 0) {
+        bannerEl.innerHTML = "🎊 太棒了！你已經把目前所選定的題型與主題全部學過一遍了！建議切換或勾選其他軟件與題型繼續挑戰喔。";
+        bannerEl.classList.add("show");
+      } else {
+        bannerEl.classList.remove("show");
+      }
+    }
+  }
+
+  function pickNonRepeating(bank, sw, qt) {
+    const key = getPoolKey(sw, qt);
+    const repSet = reportedSet[key] || new Set();
+    const availableBank = bank.filter(item => !repSet.has(item.id));
+    const pool = availableBank.length > 0 ? availableBank : bank;
+    if (pool.length <= 1) return pool[0];
+    const doneSet = learnedSet[key];
+    // 優先從「尚未學過」的題目中隨機挑選
+    const unlearned = doneSet ? pool.filter(item => !doneSet.has(item.id)) : [];
+    if (unlearned.length > 0) return pick(unlearned);
+    // 若全部都學過了，則避開上一題隨機挑選
+    const filtered = pool.filter(item => item.id !== lastQuestionId);
+    return pick(filtered.length ? filtered : pool);
+  }
+
+  function updateStats() {
+    document.getElementById("scoreCount").innerText = score;
+    document.getElementById("streakCount").innerText = streak;
+    document.getElementById("totalCount").innerText = total;
+  }
+
+  function generateQuestion() {
+    answeredCurrent = false;
+    selectedMcqOption = null;
+    firstCellId = null;
+    const fb = document.getElementById("feedback");
+    fb.className = "feedback";
+    fb.innerText = "";
+    const nextBtn = document.getElementById("nextBtn");
+    if (nextBtn) nextBtn.style.display = "none";
+
+    const incomplete = getIncompleteCombos();
+    const allCombos = getAvailableCombos();
+    const poolToUse = incomplete.length > 0 ? incomplete : allCombos;
+    const chosen = poolToUse.length > 0 ? pick(poolToUse) : { sw: "excel", qt: "mcq" };
+    updateProgressUI();
+
+    const swBadge = document.getElementById("swBadge");
+    swBadge.innerText = swMeta[chosen.sw].label;
+    swBadge.className = `badge ${swMeta[chosen.sw].cls}`;
+
+    if (chosen.qt === "mcq") renderMcq(chosen.sw);
+    else if (chosen.qt === "fill") renderFill(chosen.sw);
+    else renderSheet();
+  }
+
+  function renderMcq(sw) {
+    const bank = sw === "word" ? wordMcqBank : (sw === "ppt" ? pptMcqBank : mcqBank);
+    const item = pickNonRepeating(bank, sw, "mcq");
+    lastQuestionId = item.id;
+    const shuffledOpts = shuffle(item.options);
+    currentQ = { type: "mcq", software: sw, ...item };
+
+    document.getElementById("qBadge").innerText = "🔘 觀念選擇題";
+    document.getElementById("missionText").innerHTML = item.q;
+    document.getElementById("questionArea").innerHTML = `<div class="mcq-options">` +
+      shuffledOpts.map((opt) =>
+        `<button class="mcq-opt" data-val="${opt.replace(/"/g, '&quot;')}" onclick="selectMcq(this)">${opt}</button>`
+      ).join("") + `</div>`;
+  }
+
+  function selectMcq(btn) {
+    document.querySelectorAll(".mcq-opt").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedMcqOption = btn.dataset.val;
+  }
+
+  function renderFill(sw) {
+    const bank = sw === "word" ? wordFillBank : (sw === "ppt" ? pptFillBank : fillBank);
+    const item = pickNonRepeating(bank, sw, "fill");
+    lastQuestionId = item.id;
+    currentQ = { type: "fill", software: sw, ...item };
+
+    const badgeText = sw === "excel" ? "✏️ 函數名稱填充題" : "✏️ 知識／快捷鍵填充題";
+    document.getElementById("qBadge").innerText = badgeText;
+    document.getElementById("missionText").innerHTML = item.desc;
+    document.getElementById("questionArea").innerHTML = `
+      <div class="fill-formula-box">
+        <span>${item.prefix}</span>
+        <input type="text" id="fillInput" class="fill-input" placeholder="輸入答案" autocomplete="off">
+        <span>${item.suffix}</span>
+      </div>`;
+    const inp = document.getElementById("fillInput");
+    inp.addEventListener("input", () => {
+      const converted = toHalfWidth(inp.value);
+      if (converted !== inp.value) {
+        const pos = inp.selectionStart;
+        inp.value = converted;
+        if (pos !== null) inp.setSelectionRange(pos, pos);
+      }
+    });
+    inp.addEventListener("keypress", (e) => { if (e.key === "Enter") checkAnswer(); });
+  }
+
+  function insertSymbol(sym) {
+    const fxInput = document.getElementById("fxInput");
+    const cellInput = document.getElementById("cellInput");
+    const activeBoxText = document.getElementById("cafeActiveCellBox")?.textContent;
+    const cafeInp = activeBoxText ? document.getElementById(`cafeInp-${activeBoxText}`) : null;
+    const targetEl = cafeInp || fxInput;
+    if (!targetEl) return;
+
+    if (sym === "BACK") targetEl.value = targetEl.value.slice(0, -1);
+    else targetEl.value += sym;
+
+    if (fxInput && targetEl !== fxInput) fxInput.value = targetEl.value;
+    if (cellInput && targetEl !== cellInput) cellInput.value = targetEl.value;
+    if (cafeInp && targetEl !== cafeInp) cafeInp.value = targetEl.value;
+
+    if (activeBoxText) {
+      const valSpan = document.getElementById(`cafeVal-${activeBoxText}`);
+      if (valSpan && cafeInp) {
+        const ev = evaluateCafeFormula(activeBoxText, cafeInp.value);
+        valSpan.textContent = ev === "" ? "" : "= " + (typeof ev === "number" ? ev.toLocaleString("en-US") : ev);
+      }
+    }
+    updateHighlights(targetEl.value);
+    targetEl.focus();
+  }
+
+  function renderSheet() {
+    const allFnKeys = Object.keys(sheetGenerators);
+    const repSheet = reportedSet.excel_sheet || new Set();
+    const fnKeys = allFnKeys.filter(k => !repSheet.has(k));
+    if (fnKeys.length === 0) fnKeys.push(...allFnKeys);
+    // 第 11 題（excelSheetRoundCount === 10）固定出現澳門特色咖啡店 20 格綜合操作題
+    if (excelSheetRoundCount === 10) {
+      recentSheetFns.push("CAFE_20_CELLS");
+      if (recentSheetFns.length > 2) recentSheetFns.shift();
+      renderCafeSheet();
+      return;
+    }
+
+    // 第 1～10 題：優先挑選本輪尚未出現過的 10 個函數（隨機順序，且避開前兩題）
+    // 第 12～15 題（及之後）：隨機抽取函數，確保與前兩題不重複（同考核題目不會在前兩題或之後兩題出現）
+    const unlearnedFns = fnKeys.filter(k => !learnedSet.excel_sheet.has(k));
+    let chosenFn;
+    if (excelSheetRoundCount < fnKeys.length && unlearnedFns.length > 0) {
+      const safeUnlearned = unlearnedFns.filter(k => !recentSheetFns.includes(k));
+      chosenFn = pick(safeUnlearned.length ? safeUnlearned : unlearnedFns);
+    } else {
+      const safeCandidates = fnKeys.filter(k => !recentSheetFns.includes(k));
+      chosenFn = pick(safeCandidates.length ? safeCandidates : fnKeys);
+    }
+
+    recentSheetFns.push(chosenFn);
+    if (recentSheetFns.length > 2) recentSheetFns.shift();
+    lastQuestionId = chosenFn;
+    const q = sheetGenerators[chosenFn]();
+    currentQ = { type: "sheet", software: "excel", ...q };
+
+    document.getElementById("qBadge").innerText = "🖱️ 操作題";
+    document.getElementById("missionText").innerHTML = q.mission;
+
+    let tableHtml = `<div class="table-wrap"><table id="sheetTable"><thead><tr><th class="row-hdr"></th>`;
+    q.headers.forEach(h => tableHtml += `<th>${h}</th>`);
+    tableHtml += `</tr></thead><tbody>`;
+
+    q.rows.forEach((r, rIdx) => {
+      tableHtml += `<tr><td class="row-hdr">${rIdx + 1}</td>`;
+      r.forEach((val, cIdx) => {
+        const id = q.headers[cIdx] + (rIdx + 1);
+        if (id === q.target) {
+          tableHtml += `<td class="target-cell" id="cell-${id}"><input id="cellInput" type="text" autocomplete="off" placeholder="輸入公式"></td>`;
+        } else {
+          tableHtml += `<td class="data-cell" data-id="${id}" id="cell-${id}">${val}</td>`;
+        }
+      });
+      tableHtml += `</tr>`;
+    });
+    tableHtml += `</tbody></table></div>`;
+
+    document.getElementById("questionArea").innerHTML = `
+      <div class="formula-bar">
+        <div class="cell-name">${q.target}</div>
+        <div class="fx-label">fx</div>
+        <input type="text" id="fxInput" placeholder="請在此處或綠色儲存格輸入公式" autocomplete="off">
+      </div>
+      <div class="symbol-bar">
+        <button type="button" class="sym-btn" onclick="insertSymbol('=')">=</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('(')">(</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol(')')">)</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol(',')">,</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol(':')">:</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('$')">$</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('&quot;')">"</button>
+        <button type="button" class="sym-btn f4-btn" onmousedown="event.preventDefault()" onclick="toggleF4Lock()">🔒 F4($)</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('BACK')">⌫</button>
+      </div>
+      ${tableHtml}`;
+
+    const fxInput = document.getElementById("fxInput");
+    const cellInput = document.getElementById("cellInput");
+    activeFormulaInput = fxInput;
+
+    const sync = (from) => {
+      const srcEl = from === "fx" ? fxInput : cellInput;
+      const converted = toHalfWidth(srcEl.value);
+      if (converted !== srcEl.value) {
+        const pos = srcEl.selectionStart;
+        srcEl.value = converted;
+        if (pos !== null) srcEl.setSelectionRange(pos, pos);
+      }
+      if (from === "fx") cellInput.value = fxInput.value;
+      else fxInput.value = cellInput.value;
+      updateHighlights(fxInput.value);
+    };
+
+    const bindInputEvents = (el, name) => {
+      el.addEventListener("focus", () => activeFormulaInput = el);
+      el.addEventListener("input", () => sync(name));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "F4") {
+          e.preventDefault();
+          toggleF4Lock(el);
+        } else if (e.key === "Enter") {
+          checkAnswer();
+        }
+      });
+    };
+
+    bindInputEvents(fxInput, "fx");
+    bindInputEvents(cellInput, "cell");
+
+    const normalizeSingleRange = (aId, bId) => {
+      const mA = /^([A-E])(\d+)$/i.exec(aId);
+      const mB = /^([A-E])(\d+)$/i.exec(bId);
+      if (!mA || !mB) return `${aId}:${bId}`;
+      const c1 = Math.min(mA[1].toUpperCase().charCodeAt(0), mB[1].toUpperCase().charCodeAt(0));
+      const c2 = Math.max(mA[1].toUpperCase().charCodeAt(0), mB[1].toUpperCase().charCodeAt(0));
+      const r1 = Math.min(parseInt(mA[2], 10), parseInt(mB[2], 10));
+      const r2 = Math.max(parseInt(mA[2], 10), parseInt(mB[2], 10));
+      if (c1 === c2 && r1 === r2) return `${String.fromCharCode(c1)}${r1}`;
+      return `${String.fromCharCode(c1)}${r1}:${String.fromCharCode(c2)}${r2}`;
+    };
+
+    const handleCellSelect = (id, isDragMove = false) => {
+      const curHalf = toHalfWidth(fxInput.value);
+      if (!curHalf.startsWith("=")) return;
+      const base = toHalfWidth(lastFormulaBeforeDrag || curHalf);
+      const canAppend = /[=+\-*/,(]$/.test(base);
+      const endsRefOrRange = /(\$?[A-E]\$?\d+(?::\$?[A-E]\$?\d+)?)$/i.test(base);
+
+      if (!isDragMove) {
+        fxInput.value = canAppend
+          ? base + id
+          : (endsRefOrRange ? base.replace(/\$?[A-E]\$?\d+(?::\$?[A-E]\$?\d+)?$/i, id) : base + id);
+        firstCellId = id;
+      } else {
+        const refText = normalizeSingleRange(dragStart, id);
+        fxInput.value = canAppend
+          ? base + refText
+          : (endsRefOrRange ? base.replace(/\$?[A-E]\$?\d+(?::\$?[A-E]\$?\d+)?$/i, refText) : base + refText);
+      }
+
+      cellInput.value = fxInput.value;
+      updateHighlights(fxInput.value);
+    };    const startDrag = (id) => {
+      if (!fxInput.value.startsWith("=")) return false;
+      isDragging = true;
+      isPointerDown = true;
+      dragStart = id;
+      dragEnd = id;
+      lastFormulaBeforeDrag = fxInput.value;
+      handleCellSelect(id, false);
+      return true;
+    };
+
+    const moveDrag = (id) => {
+      if (!isDragging || !isPointerDown || !id || id === dragEnd) return;
+      dragEnd = id;
+      handleCellSelect(id, true);
+    };
+
+    document.querySelectorAll("td.data-cell").forEach(td => {
+      td.addEventListener("pointerdown", (e) => {
+        if (!fxInput.value.startsWith("=")) return;
+        e.preventDefault();
+        startDrag(td.dataset.id);
+      });
+
+      td.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" && isDragging) moveDrag(td.dataset.id);
+      });
+
+      td.addEventListener("touchmove", (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        const targetTd = el ? el.closest("td.data-cell") : null;
+        if (targetTd) moveDrag(targetTd.dataset.id);
+      }, { passive: false });
+    });
+
+    const sheetTableSingle = document.getElementById("sheetTable");
+    if (sheetTableSingle) {
+      sheetTableSingle.addEventListener("pointermove", (e) => {
+        if (!isDragging || !isPointerDown) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const targetTd = el ? el.closest("td.data-cell") : null;
+        if (targetTd && targetTd.dataset.id) moveDrag(targetTd.dataset.id);
+      });
+    }
+    const endDrag = () => { isDragging = false; isPointerDown = false; };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("touchend", endDrag);
+  }
+
+  function updateHighlights(formula) {
+    document.querySelectorAll("td.ref-highlight").forEach(td => td.classList.remove("ref-highlight"));
+    const cleaned = formula.toUpperCase().replace(/\$/g, "");
+    const matches = cleaned.match(/[A-E]\d+(:[A-E]\d+)?/g);
+    if (!matches) return;
+
+    matches.forEach(ref => {
+      if (ref.includes(":")) {
+        const [start, end] = ref.split(":");
+        const c1 = start.charCodeAt(0), c2 = end.charCodeAt(0);
+        const r1 = parseInt(start.slice(1)), r2 = parseInt(end.slice(1));
+        for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+          const colChar = String.fromCharCode(c);
+          for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+            const el = document.getElementById(`cell-${colChar}${r}`);
+            if (el) el.classList.add("ref-highlight");
+          }
+        }
+      } else {
+        const el = document.getElementById(`cell-${ref}`);
+        if (el) el.classList.add("ref-highlight");
+      }
+    });
+  }
+
+  function checkAnswer() {
+    const fb = document.getElementById("feedback");
+    let isCorrect = false;
+    let msg = "";
+
+    if (currentQ.type === "mcq") {
+      if (!selectedMcqOption) { fb.className = "feedback hint"; fb.innerText = "請先選擇一個選項。"; return; }
+      isCorrect = selectedMcqOption === currentQ.answer;
+      document.querySelectorAll(".mcq-opt").forEach(b => {
+        if (b.dataset.val === currentQ.answer) b.classList.add("correct");
+        else if (b.dataset.val === selectedMcqOption) b.classList.add("wrong");
+      });
+      msg = isCorrect ? `🎉 回答正確！${currentQ.explain}` : `回答錯誤。正確答案為「${currentQ.answer}」。${currentQ.explain}`;
+    } else if (currentQ.type === "fill") {
+      const fillEl = document.getElementById("fillInput");
+      const val = toHalfWidth(fillEl.value).trim().toUpperCase();
+      fillEl.value = toHalfWidth(fillEl.value);
+      if (!val) { fb.className = "feedback hint"; fb.innerText = "請先輸入答案。"; return; }
+      const accepted = Array.isArray(currentQ.answer) ? currentQ.answer : [currentQ.answer];
+      isCorrect = accepted.includes(val);
+      const displayAns = accepted.join(" 或 ");
+      msg = isCorrect ? `🎉 回答正確！${currentQ.explain}` : `回答錯誤。正確答案為 ${displayAns}。${currentQ.explain}`;
+    } else if (currentQ.type === "cafe_20") {
+      const res = currentQ.gradeAll20 ? currentQ.gradeAll20() : { empty: true };
+      if (res.empty) {
+        fb.className = "feedback hint";
+        fb.innerText = "請先在綠色目標格（H2:K6 共 20 格）填入公式再檢查。";
+        return;
+      }
+      isCorrect = res.okCount === res.total;
+      msg = isCorrect
+        ? `🎉 全部答對！20 格公式全部正確！`
+        : `目前答對 ${res.okCount} / ${res.total} 格。需再檢查的儲存格：${res.wrongList.join("、")}。`;
+    } else {
+      const raw = toHalfWidth(document.getElementById("fxInput").value).trim();
+      if (!raw.startsWith("=")) { fb.className = "feedback hint"; fb.innerText = "提示：Excel 公式必須以等號「=」開頭。"; return; }
+      const baseNorm = currentQ.fnName === "COUNTIF" ? normFormulaCaseSensitive(raw) : normFormula(raw);
+      const cleaned = normalizeFormulaRanges(baseNorm);
+      isCorrect = currentQ.validate(cleaned);
+      msg = isCorrect
+        ? `🎉 回答正確！計算結果為：${currentQ.expectedVal}。`
+        : `公式尚未正確，請檢查儲存格座標、符號或參數順序，或點擊「查看提示」。`;
+    }
+
+    fb.className = isCorrect ? "feedback ok" : "feedback err";
+    fb.innerText = msg;
+    const nextBtn = document.getElementById("nextBtn");
+    if (nextBtn) nextBtn.style.display = "";
+
+    if (!answeredCurrent) {
+      total++;
+      if (isCorrect) { score++; streak++; } else { streak = 0; }
+      answeredCurrent = true;
+      const isSheetLike = (currentQ.type === "sheet" || currentQ.type === "cafe_20");
+      const poolKey = isSheetLike ? "excel_sheet" : getPoolKey(currentQ.software, currentQ.type);
+      const qIdentifier = isSheetLike ? (currentQ.fnName || currentQ.id) : currentQ.id;
+      if (learnedSet[poolKey] && qIdentifier) {
+        learnedSet[poolKey].add(qIdentifier);
+      }
+      if (isSheetLike) {
+        if (excelSheetRoundCount >= EXCEL_SHEET_ROUND_TOTAL) {
+          // 滿 15 題後若繼續作答，重置本輪計數並重新累積下一輪 15 題
+          excelSheetRoundCount = 1;
+          learnedSet.excel_sheet = new Set([qIdentifier]);
+          recentSheetFns = [qIdentifier];
+        } else {
+          excelSheetRoundCount++;
+        }
+      }
+      updateStats();
+      updateProgressUI();
+    }
+  }
+
+  function showHint() {
+    const fb = document.getElementById("feedback");
+    if (!fb || !currentQ) return;
+    fb.className = "feedback hint";
+    if (currentQ.type === "sheet" && currentQ.tooltip) {
+      fb.innerText = `💡 提示：${currentQ.tooltip}\n參考寫法：${currentQ.hint}`;
+    } else {
+      fb.innerText = `💡 提示：${currentQ.hint}`;
+    }
+  }
+
+
+  function getCurrentQuestionKey() {
+    if (!currentQ) return { poolKey: "excel_mcq", qId: "" };
+    const isSheetLike = (currentQ.type === "sheet" || currentQ.type === "cafe_20");
+    const poolKey = isSheetLike ? "excel_sheet" : getPoolKey(currentQ.software, currentQ.type);
+    const qId = isSheetLike ? (currentQ.fnName || currentQ.id) : currentQ.id;
+    return { poolKey, qId };
+  }
+
+  function formatYYYYMMDD(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}${m}${day}`;
+  }
+
+  function openReportModal() {
+    const backdrop = document.getElementById("reportModalBackdrop");
+    const summaryEl = document.getElementById("reportQuestionSummary");
+    const inputEl = document.getElementById("reportIssueInput");
+    const skipEl = document.getElementById("reportSkipCheckbox");
+    if (!backdrop || !summaryEl || !currentQ) return;
+
+    const { poolKey, qId } = getCurrentQuestionKey();
+    const missionPlain = (document.getElementById("missionText")?.innerText || "").trim();
+    summaryEl.innerHTML = `<strong>題目簡要：</strong>[${poolKey} / ${qId}] ${missionPlain}`;
+    if (inputEl) inputEl.value = "";
+    if (skipEl) skipEl.checked = true;
+    backdrop.classList.add("open");
+    if (inputEl) inputEl.focus();
+  }
+
+  function closeReportModal() {
+    const backdrop = document.getElementById("reportModalBackdrop");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function submitReportModal() {
+    const inputEl = document.getElementById("reportIssueInput");
+    const skipEl = document.getElementById("reportSkipCheckbox");
+    const userIssue = (inputEl?.value || "").trim();
+    const shouldSkip = !!(skipEl?.checked);
+    const { poolKey, qId } = getCurrentQuestionKey();
+    const missionPlain = (document.getElementById("missionText")?.innerText || "").trim();
+
+    // 不寄 email，僅在本機暫存報錯紀錄（方便之後需要時檢視）
+    try {
+      const key = "office_exercise_bug_reports";
+      const existing = JSON.parse(localStorage.getItem(key) || "[]");
+      existing.push({
+        date: formatYYYYMMDD(),
+        poolKey,
+        qId,
+        mission: missionPlain,
+        issue: userIssue,
+        skipped: shouldSkip
+      });
+      localStorage.setItem(key, JSON.stringify(existing));
+    } catch (_) {}
+
+    if (shouldSkip) {
+      if (reportedSet[poolKey] && qId) {
+        reportedSet[poolKey].add(qId);
+      }
+      // 確保不會算錯，並跳過這一題進入下一題
+      answeredCurrent = true;
+      closeReportModal();
+      generateQuestion();
+    } else {
+      closeReportModal();
+    }
+  }
+
+
+  const FUNCTION_CARDS = [
+    {
+      name: "SUM",
+      cat: "calc",
+      tone: "cream",
+      role: "範圍加總",
+      syntax: "=SUM(數值1, [數值2], ...)",
+      desc: "計算指定儲存格或連續範圍內所有數值的總和，例如 <code>=SUM(D2:G2)</code>。"
+    },
+    {
+      name: "COUNTA",
+      cat: "calc",
+      tone: "teal",
+      role: "非空計數",
+      syntax: "=COUNTA(範圍)",
+      desc: "統計範圍內<strong>不為空白</strong>的儲存格數量（包含文字、數字與日期）。"
+    },
+    {
+      name: "COUNTIF",
+      cat: "calc",
+      tone: "pink",
+      role: "條件計數",
+      syntax: '=COUNTIF(範圍, "條件")',
+      desc: "先檢查範圍內符合指定條件的項目，再計算共有幾筆；字串條件需注意<strong>大小寫</strong>。"
+    },
+    {
+      name: "RANK.EQ",
+      cat: "calc",
+      tone: "blue",
+      role: "數值排名",
+      syntax: "=RANK.EQ(數值, 範圍, [排序])",
+      desc: "計算某數值在範圍內的名次；排序填 <code>0</code> 或省略為由大到小，填 <code>1</code> 為由小到大。"
+    },
+    {
+      name: "IF",
+      cat: "logic",
+      tone: "mint",
+      role: "單一條件分流",
+      syntax: '=IF(條件, 成立時顯示, 不成立時顯示)',
+      desc: "先檢查條件：成立（<strong>TRUE</strong>）就執行第 2 個參數；不成立（<strong>FALSE</strong>）就執行第 3 個參數。"
+    },
+    {
+      name: "VLOOKUP",
+      cat: "logic",
+      tone: "purple",
+      role: "垂直查表",
+      syntax: "=VLOOKUP(查詢值, 對照表, 欄序號, 比對方式)",
+      desc: "依查詢值在對照表最左欄尋找並回傳指定欄結果；<code>FALSE/0</code> 為精確比對，<code>TRUE/1</code> 為區間比對。"
+    },
+    {
+      name: "TODAY",
+      cat: "date",
+      tone: "blue",
+      role: "今日日期",
+      syntax: "=TODAY()",
+      desc: "自動傳回目前系統日期，括號內不需填寫參數，每次開啟活頁簿會自動更新。"
+    },
+    {
+      name: "YEAR",
+      cat: "date",
+      tone: "teal",
+      role: "取出年份",
+      syntax: "=YEAR(日期儲存格)",
+      desc: "從指定日期中擷取<strong>西元年</strong>份，例如 <code>=YEAR(A2)</code>。"
+    },
+    {
+      name: "MONTH",
+      cat: "date",
+      tone: "purple",
+      role: "取出月份",
+      syntax: "=MONTH(日期儲存格)",
+      desc: "從指定日期中擷取<strong>月份</strong>（1～12），例如 <code>=MONTH(A2)</code>。"
+    },
+    {
+      name: "DAY",
+      cat: "date",
+      tone: "mint",
+      role: "取出日子",
+      syntax: "=DAY(日期儲存格)",
+      desc: "從指定日期中擷取<strong>幾號</strong>（1～31），例如 <code>=DAY(A2)</code>。"
+    }
+  ];
+
+  let activeCheatsheetCat = "all";
+
+  function renderCheatsheetCards(cat = "all") {
+    const body = document.getElementById("cheatsheetBody");
+    if (!body) return;
+    const tones = ["cream", "pink", "teal", "blue", "mint", "purple"];
+    const list = cat === "all" ? FUNCTION_CARDS : FUNCTION_CARDS.filter(c => c.cat === cat);
+    let prevTone = "";
+    body.innerHTML = list.map((card, idx) => {
+      let tone = card.tone;
+      if (tone === prevTone) {
+        tone = tones.find(t => t !== prevTone) || "blue";
+      }
+      // 確保同列相鄰（偶數索引與下一格）也不同色
+      if (idx % 2 === 0 && idx + 1 < list.length && list[idx + 1].tone === tone) {
+        const nextDiff = tones.find(t => t !== tone && t !== prevTone);
+        if (nextDiff) tone = nextDiff;
+      }
+      prevTone = tone;
+      return `
+        <div class="fn-card tone-${tone}">
+          <div class="fn-card-top">
+            <span class="fn-pill">${card.name}</span>
+            <span class="fn-role">${card.role}</span>
+          </div>
+          <div class="fn-syntax-box">${card.syntax}</div>
+          <p class="fn-desc">${card.desc}</p>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function switchCheatsheetTab(cat) {
+    activeCheatsheetCat = cat;
+    document.querySelectorAll("#cheatsheetTabs .cs-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cat === cat);
+    });
+    renderCheatsheetCards(cat);
+  }
+
+  function openCheatsheetModal() {
+    const backdrop = document.getElementById("cheatsheetBackdrop");
+    if (!backdrop) return;
+    switchCheatsheetTab(activeCheatsheetCat || "all");
+    backdrop.classList.add("open");
+  }
+
+  function closeCheatsheetModal() {
+    const backdrop = document.getElementById("cheatsheetBackdrop");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function setMotivationMessage() {
+    const el = document.getElementById("dailyMotivation");
+    if (!el) return;
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+
+    if (month === 1 && day === 1) {
+      el.textContent = "Happy New Year!";
+      return;
+    }
+    if (month === 12 && day === 25) {
+      el.textContent = "Merry Christmas!";
+      return;
+    }
+
+    const messages = [
+      "每天練習一點點，Office 就會變成你的超能力！",
+      "別怕寫錯或選錯，每一次除錯都是進步的開始。",
+      "熟悉一個快捷鍵或函數，未來就能省下好幾個小時。",
+      "保持好奇心，慢慢來比較快！",
+      "你比昨天的自己更擅長文書與數據處理了。",
+      "熟能生巧，試著自己推導看看邏輯吧！",
+      "遇到卡關沒關係，善用提示也是一種學習方法。",
+      "今天的努力，都是未來的效率。",
+      "一步一腳印，你正在掌握超實用的職場技能。",
+      "做得很好，再挑戰下一題看看吧！"
+    ];
+    el.textContent = messages[Math.floor(Math.random() * messages.length)];
+  }
+
+  setMotivationMessage();
+  generateQuestion();
+</script>
+
+<div class="report-modal-backdrop" id="reportModalBackdrop" onclick="if(event.target===this)closeReportModal()">
+  <div class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <h3 id="reportModalTitle">🚩 題目報錯</h3>
+    <div class="report-summary-box" id="reportQuestionSummary"></div>
+    <textarea class="report-textarea" id="reportIssueInput" placeholder="請寫下這題的問題描述..."></textarea>
+    <label class="report-skip-row">
+      <input type="checkbox" id="reportSkipCheckbox" checked>
+      跳過這一題（不計入答錯，且之後的題目中不再出現）
+    </label>
+    <div class="report-modal-actions">
+      <button type="button" class="action-btn btn-hint" onclick="closeReportModal()">取消</button>
+      <button type="button" class="action-btn btn-check" onclick="submitReportModal()">提交報錯</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="cheatsheet-backdrop" id="cheatsheetBackdrop" onclick="if(event.target===this)closeCheatsheetModal()">
+  <div class="cheatsheet-modal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetTitle">
+    <div class="cheatsheet-header">
+      <h3 id="cheatsheetTitle">📖 函數速查卡</h3>
+      <div class="cheatsheet-tabs" id="cheatsheetTabs">
+        <button type="button" class="cs-tab active" data-cat="all" onclick="switchCheatsheetTab('all')">全部（10）</button>
+        <button type="button" class="cs-tab" data-cat="calc" onclick="switchCheatsheetTab('calc')">加總與統計</button>
+        <button type="button" class="cs-tab" data-cat="logic" onclick="switchCheatsheetTab('logic')">邏輯與查詢</button>
+        <button type="button" class="cs-tab" data-cat="date" onclick="switchCheatsheetTab('date')">日期時間</button>
+      </div>
+      <button type="button" class="cheatsheet-close" onclick="closeCheatsheetModal()">✕ 關閉</button>
+    </div>
+    <div class="cheatsheet-body" id="cheatsheetBody"></div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>寶可夢對戰 · 牌組勝率</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="shortcut icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="icon.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="寶可夢對戰">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay"><i class="fas fa-spinner fa-spin"></i> 載入資料中...</div>
+    <div class="app">
+        <div class="header">
+            <div class="logo"><h1><img src="icon.png" alt="icon"><span class="logo-text">Pokemon Card Games</span></h1></div>
+            <div class="user-profile"><i class="fas fa-user-circle"></i><input type="text" class="username-edit" id="usernameInput" value="使用者" maxlength="16" placeholder="名稱"><span class="record-badge" id="totalWinRateBadge"><i class="fas fa-trophy" style="color:#d4a13e;"></i> 0%</span></div>
+        </div>
+        <div class="deck-selector">
+            <div class="select-wrapper"><i class="fas fa-thumbs-up" style="color:#62748e; font-size:1.1rem; margin-right:4px;"></i><select id="myDeckSelector"><option value="">載入中...</option></select><button class="btn-manage" id="manageMyDeckBtn"><i class="fas fa-cog"></i></button></div>
+            <div class="deck-stats-mini"><div><span class="stat-label">總記錄：</span><span class="stat-value" id="totalMatchesDisplay">0</span><span class="stat-label"> 場 · 總勝率：</span><span class="stat-value" id="totalWinRateDisplay">0%</span></div></div>
+        </div>
+        <div class="section">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-plus-circle"></i> 對戰記錄
+                    <span class="current-deck-indicator" id="currentDeckIndicator">載入中...</span>
+                    <span class="edit-mode-indicator" id="editModeIndicator" style="display:none;"><i class="fas fa-pen"></i> 編輯中</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>日期 <span class="required">*</span></label><input type="date" id="battleDate"></div>
+                    <div class="form-group"><label>賽事 <span class="required">*</span></label><div style="display:flex; gap:0.3rem; align-items:center;"><select id="eventType" style="flex:1;"></select><button class="btn-manage" id="manageEventBtn" style="padding:0.15rem 0.5rem; font-size:0.6rem; min-height:30px;"><i class="fas fa-cog"></i></button></div></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>對手牌組 <span class="required">*</span></label><input type="text" id="opponentDeckSearch" class="opp-search-input" placeholder="🔍 搜尋對手牌組..." autocomplete="off"><div class="opponent-select-wrapper"><select id="opponentDeck"></select><button class="btn-manage" id="manageOppDeckBtn" style="padding:0.15rem 0.5rem; font-size:0.6rem; min-height:30px;"><i class="fas fa-cog"></i></button></div></div>
+                    <div class="form-group"><label>結果 <span class="required">*</span></label><div class="result-btn-group" id="resultBtnGroup"><button class="result-btn win" data-result="win"><i class="fas fa-check-circle fa-icon"></i> 嬴</button><button class="result-btn lose" data-result="lose"><i class="fas fa-times-circle fa-icon"></i> 輸</button><button class="result-btn draw" data-result="draw"><i class="fas fa-minus-circle fa-icon"></i> 雙敗</button></div></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>先後攻 <span class="required">*</span></label><div class="turn-btn-group" id="turnBtnGroup"><button class="turn-btn" data-turn="first">⚔️ 先攻</button><button class="turn-btn" data-turn="last">🛡️ 後攻</button><button class="turn-btn forgot" data-turn="forgot">❓ 忘了</button></div></div>
+                    <div class="form-group" style="display:flex; align-items:flex-end;"><div style="flex:1;"></div></div>
+                </div>
+                <div class="form-group"><label>標籤（可多選）</label><div class="tag-select-group" id="tagSelectGroup"><button class="tag-select-btn tag-luck-good" data-tag="手氣好順"><span class="tag-hash">#</span>手氣好順</button><button class="tag-select-btn tag-luck-bad" data-tag="手氣好差"><span class="tag-hash">#</span>手氣好差</button><button class="tag-select-btn tag-challenge" data-tag="好有挑戰性"><span class="tag-hash">#</span>好有挑戰性</button><button class="tag-select-btn tag-weakness" data-tag="克屬"><span class="tag-hash">#</span>克屬</button></div></div>
+                <div class="form-group"><label>備註</label><textarea id="battleNote" rows="3" placeholder="備註..."></textarea></div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="saveBattleBtn"><i class="fas fa-save"></i> 儲存</button>
+                    <button class="btn btn-warning" id="cancelEditBtn" style="display:none;"><i class="fas fa-times"></i> 取消編輯</button>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header"><h3><i class="fas fa-list-ul" style="color:#3b4cca;"></i> 近期對戰</h3><div class="header-actions"><button class="btn-more" id="showAllBtn"><i class="fas fa-chevron-down"></i> 更多</button></div></div>
+            <div class="battle-list" id="battleList"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> 載入中...</div></div>
+        </div>
+        <div class="section">
+            <div class="my-deck-stats" id="myDeckStats">
+                <div class="my-deck-stats-header">
+                    <div class="my-deck-stats-title"><i class="fas fa-chart-pie" style="color:#3b4cca;"></i> 我的牌組勝率</div>
+                    <div class="chart-toggle-group" id="chartToggleGroup">
+                        <button class="chart-toggle-btn active" data-chart="list"><i class="fas fa-list"></i> 嬴輸雙敗</button>
+                        <button class="chart-toggle-btn" data-chart="grouped"><i class="fas fa-chart-bar"></i> 先後比</button>
+                        <button class="chart-toggle-btn" data-chart="pie"><i class="fas fa-chart-pie"></i> 圓餅圖</button>
+                    </div>
+                </div>
+                <div id="myDeckStatsList"><div class="empty-state" style="padding:0.6rem 0; font-size:0.8rem;"><i class="fas fa-spinner fa-spin" style="font-size:1rem;"></i> 載入中...</div></div>
+                <div id="myDeckStatsFooter" style="margin-top:0.4rem; font-size:0.7rem; color:#5f718a; border-top:1px dashed #dce2ec; padding-top:0.3rem;">基於 0 場數據</div>
+            </div>
+        </div>
+        <div class="share-section"><button class="share-btn" id="shareBtn"><i class="fas fa-share-alt"></i> 我的記錄分享</button></div>
+        <div class="footer-meta" id="footerMeta"><i class="fas fa-database"></i> 共 0 場 · 載入中...</div>
+        <div class="designer-credit">Designed by <a href="https://kaian9804.github.io/" target="_blank">Ka Ian</a></div>
+
+        <div class="modal-overlay" id="addDeckModal"><div class="modal-box" style="max-width:400px;"><h3><i class="fas fa-plus-circle" style="color:#3b4cca;"></i> 新增牌組</h3><div class="form-group"><label>牌組名稱</label><input type="text" id="newDeckName" placeholder="輸入新牌組名稱" maxlength="30"></div><div class="btn-group" style="justify-content:flex-end;"><button class="btn btn-outline" id="cancelDeckBtn">取消</button><button class="btn btn-primary" id="confirmDeckBtn"><i class="fas fa-check"></i> 新增</button></div></div></div>
+
+        <div class="modal-overlay" id="manageMyDeckModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-thumbs-up" style="color:#3b4cca;"></i> 管理我的牌組</span><button class="btn-close-modal" id="closeManageMyDeck">&times;</button></h3><div class="modal-body"><div class="sort-hint"><i class="fas fa-arrows-alt-v"></i> 按住整行拖曳可調整牌組順序</div><div id="myDeckManageList"></div><div style="margin-top:0.3rem; display:flex; gap:0.3rem;"><input type="text" id="newMyDeckName" placeholder="輸入新牌組名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addMyDeckBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
+
+        <div class="modal-overlay" id="manageOppDeckModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-layer-group" style="color:#3b4cca;"></i> 管理對手牌組</span><button class="btn-close-modal" id="closeManageOppDeck">&times;</button></h3><div class="modal-body"><div class="sort-hint"><i class="fas fa-arrows-alt-v"></i> 點擊上下箭頭或按住拖曳可調整順序</div><div id="oppDeckManageList"></div><div style="margin-top:0.45rem; display:flex; gap:0.3rem;"><input type="text" id="newOppDeckName" placeholder="輸入新對手牌組名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addOppDeckBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
+
+        <div class="modal-overlay" id="manageEventModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-trophy" style="color:#3b4cca;"></i> 管理賽事</span><button class="btn-close-modal" id="closeManageEvent">&times;</button></h3><div class="modal-body"><div id="eventManageList"></div><div style="margin-top:0.3rem; display:flex; gap:0.3rem;"><input type="text" id="newEventName" placeholder="輸入新賽事名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addEventBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
+
+        <div class="modal-overlay" id="allRecordsModal"><div class="modal-box"><h3><span><i class="fas fa-database" style="color:#3b4cca;"></i> 全部對戰記錄</span><button class="btn-close-modal" id="closeAllModal">&times;</button></h3><div class="modal-body"><div class="filter-bar" id="filterBar"><div class="filter-group filter-date-group"><label><i class="far fa-calendar-alt"></i> 日期</label><select id="filterYear"><option value="">全部年份</option></select><span class="date-sep">-</span><select id="filterMonth" disabled><option value="">全部月份</option></select></div><div class="filter-group"><label><i class="fas fa-tag"></i> 標籤</label><select id="filterTag"><option value="">全部</option><option value="手氣好順">#手氣好順</option><option value="手氣好差">#手氣好差</option><option value="好有挑戰性">#好有挑戰性</option><option value="克屬">#克屬</option></select></div><div class="filter-group"><label><i class="fas fa-thumbs-up"></i> 牌組</label><select id="filterDeck"><option value="">全部</option></select></div><button class="filter-reset" id="filterResetBtn"><i class="fas fa-undo"></i> 重置</button><span class="filter-stats" id="filterStats">顯示 0 筆記錄</span></div><div id="allRecordsBody"></div></div></div></div>
+
+        <div class="share-image-overlay" id="shareImageOverlay"><div class="share-image-box" id="shareImageBox"><img id="shareResultImg" src="" alt="分享圖片"></div></div>
+
+        <div class="backup-section"><button class="backup-btn" id="exportDbBtn"><i class="fas fa-download"></i> 匯出資料庫</button><button class="backup-btn" id="importDbBtn"><i class="fas fa-upload"></i> 匯入資料庫</button><button class="backup-btn danger" id="deleteAllBtn"><i class="fas fa-trash"></i> 刪除所有對戰記錄</button><input type="file" id="restoreFileInput" accept=".db,.json"></div>
+    </div>
+
+    <div id="shareCaptureArea">
+        <div class="share-header"><div class="share-title"><img src="icon.png" alt="icon" style="height:56px;"><span>Pokemon Card Games</span></div><div class="share-username" id="shareCaptureUsername">使用者</div></div>
+        <div class="share-divider"></div>
+        <div class="share-pokemon-icons"><span>⚡</span><span>🔥</span><span>💧</span><span>🌿</span><span>🛡️</span></div>
+        <div class="share-section-title"><i class="fas fa-list-ul" style="color:#3b4cca;"></i> 近期對戰</div>
+        <div id="shareCaptureBattles"></div>
+        <div style="margin-top:8px;"><div class="share-section-title"><i class="fas fa-chart-pie" style="color:#3b4cca;"></i> 我的牌組勝率</div><div class="share-pie-area"><div class="share-pie-container" id="shareCapturePie"></div><div class="share-pie-legend" id="shareCaptureLegend"></div></div><div class="share-avg-rate" id="shareAvgRate">平均勝率：0%</div></div>
+        <div class="share-footer">Generated by Pokemon Card Games</div>
+    </div>
+
+    
+        <div class="modal-overlay" id="m6ConfirmModal">
+            <div class="modal-box confirm-m6-box">
+                <h3><span><i class="fas fa-exclamation-circle" style="color:#3b4cca;"></i> 牌組確認</span></h3>
+                <div class="confirm-m6-msg" id="m6ConfirmMsg">對手牌組為「m6現開牌組」，請確認是否正確？</div>
+                <div class="confirm-m6-actions">
+                    <button class="btn btn-primary" id="m6YesBtn">YES</button>
+                    <button class="btn btn-outline" id="m6NoBtn">NO</button>
+                </div>
+            </div>
+        </div>
+
+    <div class="toast-message" id="toastMessage"></div>
+
+    <script>
+        const STORAGE_KEY = 'pokemon_battle_data';
+        let appData = { battles: [], myDecks: [], opponentDecks: [], events: ['GYM/店家賽', '高級球', '大師球', '紀念球', '個人玩', '開放賽', 'Live'], settings: { username: '使用者' }, nextId: 1 };
+        let battles = [], myDecks = [], opponentDecks = [], eventTypes = [], username = '使用者';
+        let selectedResult = null, selectedTags = [], selectedTurn = '', currentChart = 'list';
+        let lastSelectedResult = null, lastSelectedTurn = '', lastEventType = '個人玩';
+        let filterYear = '', filterMonth = '', filterTag = '', filterDeck = '';
+        let editingId = null;
+
+        const battleListEl = document.getElementById('battleList');
+        const myDeckStatsListEl = document.getElementById('myDeckStatsList');
+        const myDeckStatsFooter = document.getElementById('myDeckStatsFooter');
+        const footerMeta = document.getElementById('footerMeta');
+        const myDeckSelector = document.getElementById('myDeckSelector');
+        const totalMatchesDisplay = document.getElementById('totalMatchesDisplay');
+        const totalWinRateDisplay = document.getElementById('totalWinRateDisplay');
+        const totalWinRateBadge = document.getElementById('totalWinRateBadge');
+        const currentDeckIndicator = document.getElementById('currentDeckIndicator');
+        const usernameInput = document.getElementById('usernameInput');
+        const battleDate = document.getElementById('battleDate');
+        const eventType = document.getElementById('eventType');
+        const opponentDeckSelect = document.getElementById('opponentDeck');
+        const battleNote = document.getElementById('battleNote');
+        const resultBtnGroup = document.getElementById('resultBtnGroup');
+        const turnBtnGroup = document.getElementById('turnBtnGroup');
+        const tagSelectGroup = document.getElementById('tagSelectGroup');
+        const allRecordsModal = document.getElementById('allRecordsModal');
+        const allRecordsBody = document.getElementById('allRecordsBody');
+        const showAllBtn = document.getElementById('showAllBtn');
+        const closeAllModal = document.getElementById('closeAllModal');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const manageMyDeckModal = document.getElementById('manageMyDeckModal');
+        const manageMyDeckBtn = document.getElementById('manageMyDeckBtn');
+        const closeManageMyDeck = document.getElementById('closeManageMyDeck');
+        const myDeckManageList = document.getElementById('myDeckManageList');
+        const newMyDeckName = document.getElementById('newMyDeckName');
+        const addMyDeckBtn = document.getElementById('addMyDeckBtn');
+        const manageOppDeckModal = document.getElementById('manageOppDeckModal');
+        const manageOppDeckBtn = document.getElementById('manageOppDeckBtn');
+        const closeManageOppDeck = document.getElementById('closeManageOppDeck');
+        const oppDeckManageList = document.getElementById('oppDeckManageList');
+        const newOppDeckName = document.getElementById('newOppDeckName');
+        const addOppDeckBtn = document.getElementById('addOppDeckBtn');
+        const manageEventModal = document.getElementById('manageEventModal');
+        const manageEventBtn = document.getElementById('manageEventBtn');
+        const closeManageEvent = document.getElementById('closeManageEvent');
+        const eventManageList = document.getElementById('eventManageList');
+        const newEventName = document.getElementById('newEventName');
+        const addEventBtn = document.getElementById('addEventBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const shareImageOverlay = document.getElementById('shareImageOverlay');
+        const shareImageBox = document.getElementById('shareImageBox');
+        const shareResultImg = document.getElementById('shareResultImg');
+        const filterYearSelect = document.getElementById('filterYear');
+        const filterMonthSelect = document.getElementById('filterMonth');
+        const filterTagSelect = document.getElementById('filterTag');
+        const filterDeckSelect = document.getElementById('filterDeck');
+        const filterResetBtn = document.getElementById('filterResetBtn');
+        const filterStats = document.getElementById('filterStats');
+        const exportDbBtn = document.getElementById('exportDbBtn');
+        const importDbBtn = document.getElementById('importDbBtn');
+        const restoreFileInput = document.getElementById('restoreFileInput');
+        const deleteAllBtn = document.getElementById('deleteAllBtn');
+        const editModeIndicator = document.getElementById('editModeIndicator');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const saveBattleBtn = document.getElementById('saveBattleBtn');
+        const toastMessage = document.getElementById('toastMessage');
+        let toastTimer = null;
+
+        function showToast(text) {
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toastTimer = null;
+            }
+            toastMessage.classList.remove('show');
+            void toastMessage.offsetWidth;
+            toastMessage.textContent = text;
+            toastMessage.classList.add('show');
+            toastTimer = setTimeout(() => {
+                toastMessage.classList.remove('show');
+                toastTimer = null;
+            }, 2000);
+        }
+
+        const chartToggleBtns = document.querySelectorAll('.chart-toggle-btn');
+        chartToggleBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                chartToggleBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentChart = this.dataset.chart;
+                renderDeckStats();
+            });
+        });
+
+        turnBtnGroup.querySelectorAll('.turn-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                turnBtnGroup.querySelectorAll('.turn-btn').forEach(b => b.classList.remove('active-first', 'active-last', 'active-forgot'));
+                const turn = this.dataset.turn;
+                if (turn === 'first') { this.classList.add('active-first'); selectedTurn = 'first'; lastSelectedTurn = 'first'; }
+                else if (turn === 'last') { this.classList.add('active-last'); selectedTurn = 'last'; lastSelectedTurn = 'last'; }
+                else if (turn === 'forgot') { this.classList.add('active-forgot'); selectedTurn = 'forgot'; lastSelectedTurn = 'forgot'; }
+            });
+        });
+
+        resultBtnGroup.querySelectorAll('.result-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                resultBtnGroup.querySelectorAll('.result-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedResult = this.dataset.result;
+                lastSelectedResult = this.dataset.result;
+            });
+        });
+
+        const TAG_GROUPS = {
+            luck: ['手氣好順', '手氣好差']
+        };
+
+        tagSelectGroup.querySelectorAll('.tag-select-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const tag = this.dataset.tag;
+                const idx = selectedTags.indexOf(tag);
+                const isLuck = TAG_GROUPS.luck.includes(tag);
+
+                if (idx > -1) {
+                    selectedTags.splice(idx, 1);
+                    this.classList.remove('active');
+                } else {
+                    if (isLuck) {
+                        TAG_GROUPS.luck.forEach(luckTag => {
+                            const luckIdx = selectedTags.indexOf(luckTag);
+                            if (luckIdx > -1) {
+                                selectedTags.splice(luckIdx, 1);
+                                tagSelectGroup.querySelectorAll('.tag-select-btn').forEach(b => {
+                                    if (b.dataset.tag === luckTag) {
+                                        b.classList.remove('active');
+                                    }
+                                });
+                            }
+                        });
+                    }
+                    selectedTags.push(tag);
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        function showLoading() { loadingOverlay.classList.add('active'); }
+        function hideLoading() { loadingOverlay.classList.remove('active'); }
+        function formatDate(dateStr) { if (!dateStr) return ''; const parts = dateStr.split('-'); return `${parts[0]}/${parts[1]}/${parts[2]}`; }
+        function setDefaultDate() { const today = new Date(); const y = today.getFullYear(); const m = String(today.getMonth() + 1).padStart(2, '0'); const d = String(today.getDate()).padStart(2, '0'); battleDate.value = `${y}-${m}-${d}`; }
+        function getTagClass(tag) { if (!tag) return ''; const map = { '手氣好順': 'tag-luck-good', '手氣好差': 'tag-luck-bad', '好有挑戰性': 'tag-challenge', '克屬': 'tag-weakness' }; return map[tag] || ''; }
+        function tagsToString(tags) { return tags && tags.length > 0 ? tags.join(',') : null; }
+        function stringToTags(str) { if (!str) return []; return str.split(',').filter(t => t.trim() !== ''); }
+
+        function getAvailableYears() { const years = new Set(); battles.forEach(b => { if (b.date) { years.add(b.date.substring(0, 4)); } }); return Array.from(years).sort().reverse(); }
+        function getAvailableMonthsForYear(year) { const months = new Set(); battles.forEach(b => { if (b.date && b.date.startsWith(year)) { months.add(b.date.substring(5, 7)); } }); return Array.from(months).sort(); }
+
+        function updateYearOptions() {
+            const currentVal = filterYearSelect.value;
+            const years = getAvailableYears();
+            filterYearSelect.innerHTML = '<option value="">全部年份</option>';
+            years.forEach(year => { const opt = document.createElement('option'); opt.value = year; opt.textContent = year + ' 年'; filterYearSelect.appendChild(opt); });
+            if (years.includes(currentVal)) filterYearSelect.value = currentVal;
+            else filterYearSelect.value = '';
+            updateMonthOptions();
+        }
+
+        function updateMonthOptions() {
+            const selectedYear = filterYearSelect.value;
+            filterMonthSelect.innerHTML = '<option value="">全部月份</option>';
+            if (selectedYear) {
+                filterMonthSelect.disabled = false;
+                const months = getAvailableMonthsForYear(selectedYear);
+                const monthNames = { '01': '1月', '02': '2月', '03': '3月', '04': '4月', '05': '5月', '06': '6月', '07': '7月', '08': '8月', '09': '9月', '10': '10月', '11': '11月', '12': '12月' };
+                months.forEach(month => { const opt = document.createElement('option'); opt.value = month; opt.textContent = monthNames[month] || month + '月'; filterMonthSelect.appendChild(opt); });
+                filterMonthSelect.value = '';
+            } else { filterMonthSelect.disabled = true; filterMonthSelect.value = ''; }
+        }
+
+        function syncDeckSelectors() {
+            const currentVal = myDeckSelector.value;
+            myDeckSelector.innerHTML = '';
+            if (myDecks.length === 0) { const opt = document.createElement('option'); opt.value = ''; opt.textContent = '請先新增牌組'; myDeckSelector.appendChild(opt); }
+            else { myDecks.forEach(deck => { const opt = document.createElement('option'); opt.value = deck; opt.textContent = deck; myDeckSelector.appendChild(opt); }); }
+            if (myDecks.includes(currentVal)) myDeckSelector.value = currentVal;
+            else if (myDecks.length > 0) myDeckSelector.value = myDecks[0];
+            updateCurrentDeckIndicator();
+            updateStatsDisplay();
+        }
+
+        const opponentDeckSearch = document.getElementById('opponentDeckSearch');
+        const m6ConfirmModal = document.getElementById('m6ConfirmModal');
+        const m6YesBtn = document.getElementById('m6YesBtn');
+        const m6NoBtn = document.getElementById('m6NoBtn');
+        let pendingSaveAfterM6 = false;
+        let lastConfirmedOppDeck = '';
+
+        function isM6SealedDeck(deckName) {
+            return (deckName || '').trim().toLowerCase() === 'm6現開牌組';
+        }
+
+        function openM6Confirm(deckName, continueSave) {
+            pendingSaveAfterM6 = !!continueSave;
+            document.getElementById('m6ConfirmMsg').textContent = `對手牌組為「${deckName}」，請確認是否正確？`;
+            m6ConfirmModal.classList.add('active');
+        }
+
+        m6YesBtn.addEventListener('click', function() {
+            m6ConfirmModal.classList.remove('active');
+            lastConfirmedOppDeck = opponentDeckSelect.value;
+            if (pendingSaveAfterM6) {
+                pendingSaveAfterM6 = false;
+                performSaveBattle();
+            }
+        });
+
+        m6NoBtn.addEventListener('click', function() {
+            m6ConfirmModal.classList.remove('active');
+            pendingSaveAfterM6 = false;
+            lastConfirmedOppDeck = '';
+            showToast('請重新選擇對手牌組');
+            if (opponentDeckSearch) {
+                opponentDeckSearch.focus();
+            } else {
+                opponentDeckSelect.focus();
+            }
+        });
+
+        opponentDeckSelect.addEventListener('change', function() {
+            const val = this.value;
+            if (isM6SealedDeck(val) && val !== lastConfirmedOppDeck) {
+                openM6Confirm(val, false);
+            } else if (!isM6SealedDeck(val)) {
+                lastConfirmedOppDeck = '';
+            }
+        });
+
+        function syncOpponentSelect() {
+            const currentVal = opponentDeckSelect.value;
+            const query = (opponentDeckSearch ? opponentDeckSearch.value : '').trim().toLowerCase();
+            const filteredDecks = query
+                ? opponentDecks.filter(deck => deck.toLowerCase().includes(query))
+                : opponentDecks;
+            opponentDeckSelect.innerHTML = '';
+            if (opponentDecks.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '請先新增對手牌組';
+                opponentDeckSelect.appendChild(opt);
+            } else if (filteredDecks.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '查無符合的對手牌組';
+                opponentDeckSelect.appendChild(opt);
+            } else {
+                filteredDecks.forEach(deck => {
+                    const opt = document.createElement('option');
+                    opt.value = deck;
+                    opt.textContent = deck;
+                    opponentDeckSelect.appendChild(opt);
+                });
+            }
+            if (filteredDecks.includes(currentVal)) opponentDeckSelect.value = currentVal;
+            else if (filteredDecks.length > 0) opponentDeckSelect.value = filteredDecks[0];
+        }
+
+        if (opponentDeckSearch) {
+            opponentDeckSearch.addEventListener('input', function() {
+                syncOpponentSelect();
+            });
+        }
+
+        function syncEventSelect() {
+            const currentVal = eventType.value;
+            eventType.innerHTML = '';
+            if (eventTypes.length === 0) { const opt = document.createElement('option'); opt.value = ''; opt.textContent = '請先新增賽事'; eventType.appendChild(opt); }
+            else { eventTypes.forEach(evt => { const opt = document.createElement('option'); opt.value = evt; opt.textContent = evt; eventType.appendChild(opt); }); }
+            if (eventTypes.includes(currentVal)) eventType.value = currentVal;
+            else if (eventTypes.length > 0) eventType.value = eventTypes[0];
+        }
+
+        function updateFilterDeckOptions() {
+            const currentVal = filterDeckSelect.value;
+            filterDeckSelect.innerHTML = '<option value="">全部</option>';
+            myDecks.forEach(deck => { const opt = document.createElement('option'); opt.value = deck; opt.textContent = deck; filterDeckSelect.appendChild(opt); });
+            if (myDecks.includes(currentVal)) filterDeckSelect.value = currentVal;
+        }
+
+        function updateCurrentDeckIndicator() { currentDeckIndicator.textContent = myDeckSelector.value || '未選取'; }
+
+        function updateStatsDisplay() {
+            const total = battles.length;
+            const wins = battles.filter(b => b.result === 'win').length;
+            const totalRate = total === 0 ? 0 : Math.round((wins / total) * 100);
+            totalMatchesDisplay.textContent = total;
+            totalWinRateDisplay.textContent = totalRate + '%';
+            totalWinRateBadge.innerHTML = `<i class="fas fa-trophy" style="color:#d4a13e;"></i> ${totalRate}%`;
+        }
+
+        function computeDeckStats() {
+            const deckMap = {};
+            myDecks.forEach(deck => { deckMap[deck] = { total: 0, wins: 0, losses: 0, draws: 0, first: { total: 0, wins: 0, losses: 0, draws: 0 }, last: { total: 0, wins: 0, losses: 0, draws: 0 } }; });
+            battles.forEach(b => {
+                const deck = b.myTeam;
+                if (deckMap[deck]) {
+                    deckMap[deck].total++;
+                    if (b.result === 'win') deckMap[deck].wins++;
+                    else if (b.result === 'lose') deckMap[deck].losses++;
+                    else if (b.result === 'draw') deckMap[deck].draws++;
+                    if (b.turn === 'first') { deckMap[deck].first.total++; if (b.result === 'win') deckMap[deck].first.wins++; else if (b.result === 'lose') deckMap[deck].first.losses++; else if (b.result === 'draw') deckMap[deck].first.draws++; }
+                    else if (b.turn === 'last') { deckMap[deck].last.total++; if (b.result === 'win') deckMap[deck].last.wins++; else if (b.result === 'lose') deckMap[deck].last.losses++; else if (b.result === 'draw') deckMap[deck].last.draws++; }
+                }
+            });
+            return deckMap;
+        }
+
+        function getPieChartItems(stats, sortedDecks) {
+            const rankedDecks = [...sortedDecks].sort((a, b) => stats[b].total - stats[a].total);
+            const top5 = rankedDecks.slice(0, 5);
+            const rest = rankedDecks.slice(5);
+            const colors = ['#FF6B6B', '#FFB347', '#FFD93D', '#6BCB77', '#4ECDC4'];
+            const items = top5.map((deck, index) => ({
+                label: deck,
+                stat: stats[deck],
+                color: colors[index % colors.length],
+                isOther: false
+            }));
+
+            if (rest.length > 0) {
+                const otherStat = { total: 0, wins: 0, losses: 0, draws: 0 };
+                rest.forEach(deck => {
+                    otherStat.total += stats[deck].total;
+                    otherStat.wins += stats[deck].wins;
+                    otherStat.losses += stats[deck].losses;
+                    otherStat.draws += stats[deck].draws;
+                });
+                items.push({
+                    label: `其他 (${rest.length}副)`,
+                    stat: otherStat,
+                    color: '#CBD5E1',
+                    isOther: true
+                });
+            }
+            return items;
+        }
+
+        function renderDeckStats() {
+            const stats = computeDeckStats();
+            const hasData = myDecks.some(deck => stats[deck] && stats[deck].total > 0);
+            if (!hasData) { myDeckStatsListEl.innerHTML = `<div class="empty-state" style="padding:0.6rem 0; font-size:0.8rem;"><i class="fas fa-chart-pie" style="font-size:1rem;"></i>尚無數據</div>`; return; }
+            const sortedDecks = [...myDecks].filter(deck => stats[deck] && stats[deck].total > 0);
+            if (currentChart === 'list') {
+                let html = '';
+                sortedDecks.forEach(deck => {
+                    const stat = stats[deck];
+                    const drawText = stat.draws > 0 ? `-${stat.draws}` : '';
+                    html += `<div class="my-deck-row"><span class="my-deck-name">${deck}</span><span class="my-deck-record"><span class="wins">${stat.wins}</span>-<span class="losses">${stat.losses}</span>${drawText}</span></div>`;
+                });
+                myDeckStatsListEl.innerHTML = html;
+                return;
+            }
+            if (currentChart === 'grouped') {
+                const top5Decks = [...sortedDecks].sort((a, b) => stats[b].total - stats[a].total).slice(0, 5);
+                let html = '<div class="chart-grouped-bars">';
+                html += `<div class="grouped-bar-legend"><span><span class="dot dot-first"></span> 先攻勝率</span><span><span class="dot dot-last"></span> 後攻勝率</span><span><span class="dot dot-total"></span> 總勝率</span></div>`;
+                top5Decks.forEach(deck => {
+                    const stat = stats[deck];
+                    const first = stat.first, last = stat.last;
+                    const validGames = stat.total - stat.draws;
+                    const winRate = validGames > 0 ? Math.round((stat.wins / validGames) * 100) : 0;
+                    const firstValid = first.total - first.draws;
+                    const firstWinRate = firstValid > 0 ? Math.round((first.wins / firstValid) * 100) : 0;
+                    const lastValid = last.total - last.draws;
+                    const lastWinRate = lastValid > 0 ? Math.round((last.wins / lastValid) * 100) : 0;
+                    const firstPercent = stat.total > 0 ? Math.round((first.total / stat.total) * 100) : 0;
+                    const lastPercent = stat.total > 0 ? Math.round((last.total / stat.total) * 100) : 0;
+                    let analysis = '';
+                    if (first.total > 0 && last.total > 0) { const diff = firstWinRate - lastWinRate; if (diff >= 15) analysis = '🔥 極度依賴先手'; else if (diff <= -15) analysis = '🛡️ 擅長後手反擊'; else if (Math.abs(diff) < 15) analysis = '⚖️ 彈性高'; }
+                    else if (first.total > 0 && last.total === 0) analysis = '📌 僅先攻數據';
+                    else if (last.total > 0 && first.total === 0) analysis = '📌 僅後攻數據';
+                    const forgotCount = stat.total - first.total - last.total;
+                    const forgotText = forgotCount > 0 ? ` (${forgotCount}場忘了)` : '';
+                    html += `<div class="grouped-bar-row"><div class="grouped-bar-label">${deck} <span style="font-size:0.65rem; font-weight:500; color:#6f7d93;">(${stat.total}場)</span></div><div class="grouped-bar-stats"><div class="grouped-bar-stat-row"><span class="stat-label">總勝率</span><div class="grouped-bar-track"><div class="grouped-bar-fill total-fill" style="width:${winRate}%;"></div></div><span class="grouped-bar-percent">${winRate}%</span></div><div class="grouped-bar-stat-row"><span class="stat-label">先攻勝率</span><div class="grouped-bar-track"><div class="grouped-bar-fill first-fill" style="width:${firstWinRate}%;"></div></div><span class="grouped-bar-percent">${firstWinRate}%</span></div><div class="grouped-bar-stat-row"><span class="stat-label">後攻勝率</span><div class="grouped-bar-track"><div class="grouped-bar-fill last-fill" style="width:${lastWinRate}%;"></div></div><span class="grouped-bar-percent">${lastWinRate}%</span></div><div class="grouped-bar-summary">總勝率 <strong>${winRate}%</strong> · 先攻佔 ${firstPercent}% (勝率 ${firstWinRate}%) · 後攻佔 ${lastPercent}% (勝率 ${lastWinRate}%)${forgotText}${analysis ? ` · ${analysis}` : ''}</div></div></div>`;
+                });
+                html += '</div>';
+                myDeckStatsListEl.innerHTML = html;
+                return;
+            }
+            if (currentChart === 'pie') {
+                const pieItems = getPieChartItems(stats, sortedDecks);
+                const total = pieItems.reduce((sum, item) => sum + item.stat.total, 0);
+                let pieSegments = '', legendHtml = '';
+                let currentAngle = 0;
+                const centerX = 75, centerY = 75, radius = 65;
+                pieItems.forEach((item) => {
+                    const stat = item.stat;
+                    const percentage = total > 0 ? (stat.total / total) * 100 : 0;
+                    const angle = (percentage / 100) * 360;
+                    const color = item.color;
+                    const startAngle = currentAngle;
+                    const endAngle = currentAngle + angle;
+                    currentAngle = endAngle;
+                    const radStart = (startAngle - 90) * Math.PI / 180;
+                    const radEnd = (endAngle - 90) * Math.PI / 180;
+                    const x1 = centerX + radius * Math.cos(radStart);
+                    const y1 = centerY + radius * Math.sin(radStart);
+                    const x2 = centerX + radius * Math.cos(radEnd);
+                    const y2 = centerY + radius * Math.sin(radEnd);
+                    const largeArc = angle > 180 ? 1 : 0;
+                    const drawText = stat.draws > 0 ? `-${stat.draws}` : '';
+                    if (angle > 0.5) { pieSegments += `<path d="M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${color}" stroke="white" stroke-width="2"/>`; }
+                    else if (percentage > 0) { const midAngle = (startAngle + endAngle) / 2; const radMid = (midAngle - 90) * Math.PI / 180; const midX = centerX + (radius * 0.5) * Math.cos(radMid); const midY = centerY + (radius * 0.5) * Math.sin(radMid); pieSegments += `<circle cx="${midX}" cy="${midY}" r="4" fill="${color}" stroke="white" stroke-width="1"/>`; }
+                    legendHtml += `<div class="chart-pie-legend-item"><span class="color-dot" style="background:${color};"></span><span class="legend-label" style="${item.isOther ? 'color:#6f7d93;' : ''}">${item.label}</span><span class="legend-value">${stat.wins}-${stat.losses}${drawText}</span></div>`;
+                });
+                if (pieSegments === '' && total > 0) { pieSegments = `<circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="${pieItems[0].color}" stroke="white" stroke-width="2"/>`; }
+                let avgRate = 0;
+                const decksWithData = sortedDecks.filter(d => { const stat = stats[d]; return (stat.total - stat.draws) > 0; });
+                if (decksWithData.length > 0) { avgRate = Math.round(decksWithData.reduce((sum, d) => { const stat = stats[d]; const valid = stat.total - stat.draws; return sum + (stat.wins / valid) * 100; }, 0) / decksWithData.length); }
+                myDeckStatsListEl.innerHTML = `<div class="chart-pie-wrapper"><div class="chart-pie-container"><svg class="chart-pie" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg"><circle cx="75" cy="75" r="65" fill="#f0f2f5"/>${pieSegments}<circle cx="75" cy="75" r="32" fill="white" stroke="#eef2f8" stroke-width="1"/></svg><div class="chart-pie-center"><span class="total">${total}</span><span class="label">總場次</span></div></div><div class="chart-pie-legend">${legendHtml}<div style="margin-top:0.2rem; font-size:0.6rem; color:#6f7d93; border-top:1px solid #eef2f8; padding-top:0.2rem;">平均勝率：${avgRate}%</div></div></div>`;
+            }
+        }
+
+        function renderBattleItem(b, isCompact = false) {
+            const resultClass = b.result;
+            const resultIcon = b.result === 'win' ? 'fa-check-circle' : (b.result === 'lose' ? 'fa-times-circle' : 'fa-minus-circle');
+            const resultText = b.result === 'win' ? '嬴' : (b.result === 'lose' ? '輸' : '雙敗');
+            const deleteAttr = `onclick="window.deleteBattleEntry(${b.id}, 'allRecords')"`;
+            const editAttr = `onclick="window.editBattleEntry(${b.id})"`;
+            let turnHtml = '';
+            if (b.turn === 'first') turnHtml = ' <span class="turn-badge first">⚔️ 先攻</span>';
+            else if (b.turn === 'last') turnHtml = ' <span class="turn-badge last">🛡️ 後攻</span>';
+            else if (b.turn === 'forgot') turnHtml = ' <span class="turn-badge forgot">❓ 忘了</span>';
+            let noteHtml = '';
+            if (b.note) { const noteEscaped = b.note.replace(/</g, '&lt;').replace(/>/g, '&gt;'); noteHtml = isCompact ? `<span class="note-full"><i class="fas fa-pen" style="font-size:0.55rem; margin-right:3px;"></i> ${noteEscaped}</span>` : ` <span class="note-full"><i class="fas fa-pen" style="font-size:0.55rem; margin-right:3px;"></i> ${noteEscaped}</span>`; }
+            let tagHtml = '';
+            const tags = stringToTags(b.tag);
+            if (tags.length > 0) { tagHtml = tags.map(tag => { const tagClass = getTagClass(tag); const tagEscaped = tag.replace(/</g, '&lt;').replace(/>/g, '&gt;'); return `<span class="result-tag ${tagClass}">#${tagEscaped}</span>`; }).join(' '); }
+            const vsDisplay = `${b.myTeam} VS ${b.opponentDeck}`;
+            if (isCompact) { return `<div class="all-battle-item ${resultClass}"><div class="all-battle-meta"><span class="result-line"><span class="result ${resultClass}"><i class="fas ${resultIcon}"></i> ${resultText}</span>${turnHtml}${tagHtml}</span><span><i class="far fa-calendar-alt"></i> ${formatDate(b.date)}</span><span><i class="fas fa-trophy"></i> ${b.event || '個人玩'}</span><span><i class="fas fa-layer-group"></i> ${vsDisplay}</span>${noteHtml}</div><div class="all-battle-actions"><i class="fas fa-pen edit-btn" ${editAttr} title="編輯"></i><i class="fas fa-trash-alt" ${deleteAttr} title="刪除"></i></div></div>`; }
+            return `<div class="battle-item ${resultClass}${editingId === b.id ? ' editing' : ''}"><div class="battle-info"><div class="result-line"><span class="result ${resultClass}"><i class="fas ${resultIcon}"></i> ${resultText}</span>${turnHtml}${tagHtml}</div><div class="battle-meta"><span><i class="far fa-calendar-alt"></i> ${formatDate(b.date)}</span><span><i class="fas fa-trophy"></i> ${b.event || '個人玩'}</span><span><i class="fas fa-layer-group"></i> ${vsDisplay}</span>${noteHtml}</div></div><div class="battle-actions"><i class="fas fa-pen edit-btn" ${editAttr} title="編輯"></i><i class="fas fa-trash-alt" ${deleteAttr} title="刪除"></i></div></div>`;
+        }
+
+        function getRecentBattles(limit = 3) { return battles.slice(0, limit); }
+
+        function getFilteredBattles() {
+            let filtered = [...battles];
+            if (filterYear) filtered = filtered.filter(b => b.date && b.date.startsWith(filterYear));
+            if (filterMonth && filterYear) filtered = filtered.filter(b => b.date && b.date.substring(5, 7) === filterMonth);
+            if (filterTag) filtered = filtered.filter(b => { const tags = stringToTags(b.tag); return tags.includes(filterTag); });
+            if (filterDeck) filtered = filtered.filter(b => b.myTeam === filterDeck);
+            return filtered;
+        }
+
+        function renderAllRecords() {
+            const filtered = getFilteredBattles();
+            if (filtered.length === 0) { allRecordsBody.innerHTML = `<div class="modal-empty"><i class="fas fa-inbox"></i>沒有符合條件的對戰記錄</div>`; }
+            else { let html = '<div class="all-battle-list">'; filtered.forEach((b) => { html += renderBattleItem(b, true); }); html += '</div>'; allRecordsBody.innerHTML = html; }
+            let statsText = `顯示 ${filtered.length} 筆記錄 (共 ${battles.length} 筆)`;
+            if (filterYear) { statsText += ` · ${filterYear}`; if (filterMonth) statsText += `年 ${parseInt(filterMonth)}月`; else statsText += ` 年`; }
+            filterStats.textContent = statsText;
+        }
+
+        function refreshUI() {
+            updateCurrentDeckIndicator();
+            updateStatsDisplay();
+            const recent = getRecentBattles(3);
+            if (battles.length === 0) { battleListEl.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i>還沒有對戰記錄，快來新增一場吧！</div>`; }
+            else { let html = ''; recent.forEach((b) => { html += renderBattleItem(b, false); }); battleListEl.innerHTML = html; }
+            renderDeckStats();
+            if (battles.length === 0) { myDeckStatsFooter.textContent = '基於 0 場數據'; footerMeta.innerHTML = `<i class="fas fa-database"></i> 共 0 場 · 尚無對戰記錄`; }
+            else { const deckCount = {}; battles.forEach(b => { deckCount[b.opponentDeck] = (deckCount[b.opponentDeck] || 0) + 1; }); let maxDeck = '無', maxCount = 0; for (const [deck, count] of Object.entries(deckCount)) { if (count > maxCount) { maxCount = count; maxDeck = deck; } } myDeckStatsFooter.textContent = `基於 ${battles.length} 場數據`; footerMeta.innerHTML = `<i class="fas fa-database"></i> 共 ${battles.length} 場 · 最常遇見的牌組：${maxDeck} (${maxCount}場)`; }
+        }
+
+        window.editBattleEntry = function(id) {
+            if (allRecordsModal.classList.contains('active')) { allRecordsModal.classList.remove('active'); }
+            const battle = battles.find(b => b.id === id);
+            if (!battle) return;
+            editingId = id;
+            editModeIndicator.style.display = 'inline-block';
+            cancelEditBtn.style.display = 'inline-flex';
+            saveBattleBtn.innerHTML = '<i class="fas fa-save"></i> 更新記錄';
+            battleDate.value = battle.date || '';
+            eventType.value = battle.event || (eventTypes.length > 0 ? eventTypes[0] : '');
+            opponentDeckSelect.value = battle.opponentDeck || (opponentDecks.length > 0 ? opponentDecks[0] : '');
+            battleNote.value = battle.note || '';
+            resultBtnGroup.querySelectorAll('.result-btn').forEach(b => { b.classList.remove('active'); if (b.dataset.result === battle.result) { b.classList.add('active'); selectedResult = battle.result; } });
+            turnBtnGroup.querySelectorAll('.turn-btn').forEach(b => { b.classList.remove('active-first', 'active-last', 'active-forgot'); if (b.dataset.turn === battle.turn) { if (battle.turn === 'first') b.classList.add('active-first'); else if (battle.turn === 'last') b.classList.add('active-last'); else if (battle.turn === 'forgot') b.classList.add('active-forgot'); selectedTurn = battle.turn; } });
+            tagSelectGroup.querySelectorAll('.tag-select-btn').forEach(b => b.classList.remove('active'));
+            selectedTags = [];
+            stringToTags(battle.tag).forEach(tag => { selectedTags.push(tag); tagSelectGroup.querySelectorAll('.tag-select-btn').forEach(b => { if (b.dataset.tag === tag) b.classList.add('active'); }); });
+            document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            refreshUI();
+            showToast('✏️ 正在編輯記錄');
+        };
+
+        function cancelEdit() {
+            const wasEditing = editingId !== null;
+            editingId = null;
+            editModeIndicator.style.display = 'none';
+            cancelEditBtn.style.display = 'none';
+            saveBattleBtn.innerHTML = '<i class="fas fa-save"></i> 儲存';
+            clearForm();
+            refreshUI();
+            if (wasEditing) { showToast('已取消編輯'); }
+        }
+
+        function clearForm() {
+            setDefaultDate();
+            resultBtnGroup.querySelectorAll('.result-btn').forEach(b => b.classList.remove('active'));
+            selectedResult = null;
+            turnBtnGroup.querySelectorAll('.turn-btn').forEach(b => b.classList.remove('active-first', 'active-last', 'active-forgot'));
+            selectedTurn = '';
+            tagSelectGroup.querySelectorAll('.tag-select-btn').forEach(b => b.classList.remove('active'));
+            selectedTags = [];
+            battleNote.value = '';
+            if (eventTypes.length > 0) eventType.value = eventTypes[0];
+            if (opponentDecks.length > 0) opponentDeckSelect.value = opponentDecks[0];
+        }
+
+        cancelEditBtn.addEventListener('click', cancelEdit);
+
+        window.deleteBattleEntry = function(id, source) {
+            if (!confirm('確定要刪除這筆記錄嗎？')) return;
+            if (editingId === id) cancelEdit();
+            const success = deleteBattleById(id);
+            if (success) { loadDataFromStorage(); if (allRecordsModal.classList.contains('active')) renderAllRecords(); showToast('🗑️ 已刪除記錄'); }
+            else alert('刪除失敗，請重新整理頁面再試');
+        };
+
+        deleteAllBtn.addEventListener('click', function() {
+            if (battles.length === 0) { alert('目前沒有任何記錄可以刪除'); return; }
+            if (!confirm(`⚠️ 確定要刪除全部 ${battles.length} 筆對戰記錄嗎？\n此操作無法復原！`)) return;
+            if (!confirm('再次確認：真的要刪除所有記錄嗎？')) return;
+            deleteAllBattles();
+            loadDataFromStorage();
+            showToast('🗑️ 已刪除所有記錄');
+            alert('已刪除所有對戰記錄');
+        });
+
+        function loadDataFromStorage() {
+            loadData();
+            battles = getBattles();
+            myDecks = getMyDecks();
+            opponentDecks = getOpponentDecks();
+            eventTypes = getEvents();
+            username = getUsername();
+            usernameInput.value = username;
+            syncDeckSelectors();
+            syncOpponentSelect();
+            syncEventSelect();
+            updateYearOptions();
+            updateFilterDeckOptions();
+            refreshUI();
+        }
+
+        function renderMyDeckManageList() {
+            const decks = getMyDecks();
+            if (decks.length === 0) { myDeckManageList.innerHTML = '<div class="empty-state" style="padding:0.2rem 0; font-size:0.75rem;">尚無牌組，請新增</div>'; return; }
+            let html = '';
+            decks.forEach((name, index) => {
+                html += `<div class="deck-manage-row" data-index="${index}"><span class="drag-handle"><i class="fas fa-grip-lines"></i></span><span class="deck-name">${name}</span><div class="deck-actions"><button class="edit" data-name="${name}" title="修改名稱"><i class="fas fa-pen"></i></button><button class="delete" data-name="${name}" title="刪除"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+            myDeckManageList.innerHTML = html;
+            myDeckManageList.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const oldName = this.dataset.name;
+                    const newName = prompt('修改牌組名稱：', oldName);
+                    if (newName && newName.trim() && newName.trim() !== oldName) {
+                        const trimmed = newName.trim();
+                        if (getMyDecks().includes(trimmed) && trimmed !== oldName) { alert('這個名稱已經存在了'); return; }
+                        updateMyDeck(oldName, trimmed);
+                        loadDataFromStorage();
+                        renderMyDeckManageList();
+                    }
+                });
+            });
+            myDeckManageList.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const name = this.dataset.name;
+                    const hasBattles = battles.some(b => b.myTeam === name);
+                    let msg = `確定要刪除牌組「${name}」嗎？`;
+                    if (hasBattles) msg += '\n\n⚠️ 此牌組有相關對戰記錄，刪除後記錄將一併移除！';
+                    if (!confirm(msg)) return;
+                    deleteMyDeck(name);
+                    loadDataFromStorage();
+                    renderMyDeckManageList();
+                });
+            });
+            initDragSort('myDeckManageList', myDecks, function() { appData.myDecks = myDecks; saveData(); syncDeckSelectors(); renderDeckStats(); });
+        }
+
+        function renderOppDeckManageList() {
+            const decks = getOpponentDecks();
+            if (decks.length === 0) {
+                oppDeckManageList.innerHTML = '<div class="empty-state" style="padding:0.8rem 0; font-size:0.75rem;">尚無對手牌組，請新增</div>';
+                return;
+            }
+            let html = '';
+            decks.forEach((name, index) => {
+                const isFirst = index === 0;
+                const isLast = index === decks.length - 1;
+                html += `<div class="deck-manage-row" data-index="${index}">
+                    <span class="drag-handle"><i class="fas fa-grip-lines"></i></span>
+                    <span class="deck-name">${name}</span>
+                    <div class="deck-actions">
+                        <button class="move-up" data-index="${index}" title="上移" ${isFirst ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+                        <button class="move-down" data-index="${index}" title="下移" ${isLast ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+                        <button class="edit" data-name="${name}" title="修改名稱"><i class="fas fa-pen"></i></button>
+                        <button class="delete" data-name="${name}" title="刪除"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`;
+            });
+            oppDeckManageList.innerHTML = html;
+
+            oppDeckManageList.querySelectorAll('.move-up').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const idx = parseInt(this.dataset.index);
+                    if (idx > 0) {
+                        const prevScrollTop = oppDeckManageList.scrollTop;
+                        const item = opponentDecks.splice(idx, 1)[0];
+                        opponentDecks.splice(idx - 1, 0, item);
+                        appData.opponentDecks = opponentDecks;
+                        saveData();
+                        syncOpponentSelect();
+                        renderOppDeckManageList();
+                        oppDeckManageList.scrollTop = prevScrollTop;
+                    }
+                });
+            });
+
+            oppDeckManageList.querySelectorAll('.move-down').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const idx = parseInt(this.dataset.index);
+                    if (idx < opponentDecks.length - 1) {
+                        const prevScrollTop = oppDeckManageList.scrollTop;
+                        const item = opponentDecks.splice(idx, 1)[0];
+                        opponentDecks.splice(idx + 1, 0, item);
+                        appData.opponentDecks = opponentDecks;
+                        saveData();
+                        syncOpponentSelect();
+                        renderOppDeckManageList();
+                        oppDeckManageList.scrollTop = prevScrollTop;
+                    }
+                });
+            });
+
+            oppDeckManageList.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const oldName = this.dataset.name;
+                    const newName = prompt('修改對手牌組名稱：', oldName);
+                    if (newName && newName.trim() && newName.trim() !== oldName) {
+                        const trimmed = newName.trim();
+                        if (getOpponentDecks().includes(trimmed) && trimmed !== oldName) { alert('這個名稱已經存在了'); return; }
+                        updateOpponentDeck(oldName, trimmed);
+                        loadDataFromStorage();
+                        renderOppDeckManageList();
+                    }
+                });
+            });
+
+            oppDeckManageList.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const name = this.dataset.name;
+                    const hasBattles = battles.some(b => b.opponentDeck === name);
+                    let msg = `確定要刪除對手牌組「${name}」嗎？`;
+                    if (hasBattles) msg += '\n\n⚠️ 此牌組有相關對戰記錄，刪除後記錄將一併移除！';
+                    if (!confirm(msg)) return;
+                    deleteOpponentDeck(name);
+                    loadDataFromStorage();
+                    renderOppDeckManageList();
+                });
+            });
+
+            initDragSort('oppDeckManageList', opponentDecks, function() {
+                appData.opponentDecks = opponentDecks;
+                saveData();
+                syncOpponentSelect();
+            });
+        }
+
+        function renderEventManageList() {
+            const events = getEvents();
+            if (events.length === 0) { eventManageList.innerHTML = '<div class="empty-state" style="padding:0.2rem 0; font-size:0.75rem;">尚無賽事，請新增</div>'; return; }
+            let html = '';
+            events.forEach(name => { html += `<div class="deck-manage-row"><span class="deck-name">${name}</span><div class="deck-actions"><button class="edit" data-name="${name}" title="修改名稱"><i class="fas fa-pen"></i></button><button class="delete" data-name="${name}" title="刪除"><i class="fas fa-trash"></i></button></div></div>`; });
+            eventManageList.innerHTML = html;
+            eventManageList.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const oldName = this.dataset.name;
+                    const newName = prompt('修改賽事名稱：', oldName);
+                    if (newName && newName.trim() && newName.trim() !== oldName) {
+                        const trimmed = newName.trim();
+                        if (getEvents().includes(trimmed) && trimmed !== oldName) { alert('這個名稱已經存在了'); return; }
+                        updateEvent(oldName, trimmed);
+                        loadDataFromStorage();
+                        renderEventManageList();
+                    }
+                });
+            });
+            eventManageList.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const name = this.dataset.name;
+                    const hasBattles = battles.some(b => b.event === name);
+                    let msg = `確定要刪除賽事「${name}」嗎？`;
+                    if (hasBattles) msg += '\n\n⚠️ 此賽事有相關對戰記錄，刪除後記錄將一併移除！';
+                    if (!confirm(msg)) return;
+                    deleteEvent(name);
+                    loadDataFromStorage();
+                    renderEventManageList();
+                });
+            });
+        }
+
+        function initDragSort(containerId, dataArray, updateCallback) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            let touchClone = null, isDragging = false, currentIndex = -1, touchLongPressTimer = null;
+
+            function handleMouseDown(e) {
+                if (e.target.closest('.edit') || e.target.closest('.delete') || e.target.closest('.move-up') || e.target.closest('.move-down')) return;
+                e.preventDefault();
+                const row = this;
+                const startIndex = parseInt(row.dataset.index);
+                if (isNaN(startIndex)) return;
+                currentIndex = startIndex;
+                isDragging = true;
+                row.classList.add('dragging');
+                const clone = row.cloneNode(true);
+                clone.style.position = 'fixed';
+                clone.style.pointerEvents = 'none';
+                clone.style.opacity = '0.7';
+                clone.style.width = row.offsetWidth + 'px';
+                clone.style.zIndex = '9999';
+                clone.style.transform = 'scale(1.05)';
+                clone.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+                clone.style.borderRadius = '8px';
+                clone.style.background = 'white';
+                clone.style.padding = '0.08rem 0.2rem';
+                document.body.appendChild(clone);
+
+                function onMouseMove(e) {
+                    clone.style.left = (e.clientX - clone.offsetWidth / 2) + 'px';
+                    clone.style.top = (e.clientY - clone.offsetHeight / 2) + 'px';
+                    const allRows = container.querySelectorAll('.deck-manage-row');
+                    let targetIndex = -1;
+                    allRows.forEach((r, idx) => { r.classList.remove('drag-over'); const rect = r.getBoundingClientRect(); if (e.clientY >= rect.top && e.clientY <= rect.bottom && e.clientX >= rect.left - 20 && e.clientX <= rect.right + 20) { targetIndex = idx; } });
+                    if (targetIndex !== -1 && targetIndex !== currentIndex) {
+                        const prevScrollTop = container.scrollTop;
+                        const item = dataArray.splice(currentIndex, 1)[0];
+                        dataArray.splice(targetIndex, 0, item);
+                        currentIndex = targetIndex;
+                        updateCallback();
+                        if (containerId === 'myDeckManageList') renderMyDeckManageList();
+                        else if (containerId === 'oppDeckManageList') renderOppDeckManageList();
+                        container.scrollTop = prevScrollTop;
+                        container.querySelectorAll('.deck-manage-row').forEach((r, idx) => { if (idx === targetIndex) r.classList.add('drag-over'); });
+                    }
+                }
+
+                function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    if (clone && clone.parentNode) document.body.removeChild(clone);
+                    container.querySelectorAll('.deck-manage-row').forEach(r => r.classList.remove('dragging', 'drag-over'));
+                    isDragging = false;
+                    updateCallback();
+                }
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            }
+
+            function handleTouchStart(e) {
+                if (e.target.closest('.edit') || e.target.closest('.delete') || e.target.closest('.move-up') || e.target.closest('.move-down')) return;
+                if (!e.target.closest('.drag-handle') && !e.target.closest('.deck-name') && !e.target.closest('.deck-manage-row')) return;
+                const touch = e.touches[0];
+                const row = this;
+                const startIndex = parseInt(row.dataset.index);
+                if (isNaN(startIndex)) return;
+                currentIndex = startIndex;
+                touchLongPressTimer = setTimeout(() => {
+                    if (navigator.vibrate) navigator.vibrate(15);
+                    isDragging = true;
+                    row.classList.add('dragging');
+                    touchClone = row.cloneNode(true);
+                    touchClone.style.position = 'fixed';
+                    touchClone.style.pointerEvents = 'none';
+                    touchClone.style.opacity = '0.7';
+                    touchClone.style.width = row.offsetWidth + 'px';
+                    touchClone.style.zIndex = '9999';
+                    touchClone.style.transform = 'scale(1.05)';
+                    touchClone.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+                    touchClone.style.borderRadius = '8px';
+                    touchClone.style.background = 'white';
+                    touchClone.style.padding = '0.08rem 0.2rem';
+                    document.body.appendChild(touchClone);
+                }, 200);
+                row.addEventListener('touchmove', handleTouchMove, { passive: false });
+                row.addEventListener('touchend', handleTouchEnd, { passive: true });
+                row.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+            }
+
+            function handleTouchMove(e) {
+                const touch = e.touches[0];
+                if (!isDragging) { clearTimeout(touchLongPressTimer); if (touchClone) { document.body.removeChild(touchClone); touchClone = null; } return; }
+                e.preventDefault();
+                if (touchClone) { touchClone.style.left = (touch.clientX - touchClone.offsetWidth / 2) + 'px'; touchClone.style.top = (touch.clientY - touchClone.offsetHeight / 2) + 'px'; }
+                const allRows = container.querySelectorAll('.deck-manage-row');
+                let targetIndex = -1;
+                allRows.forEach((r, idx) => { r.classList.remove('drag-over'); const rect = r.getBoundingClientRect(); if (touch.clientY >= rect.top - 10 && touch.clientY <= rect.bottom + 10 && touch.clientX >= rect.left - 30 && touch.clientX <= rect.right + 30) { targetIndex = idx; } });
+                if (targetIndex !== -1 && targetIndex !== currentIndex) {
+                    const prevScrollTop = container.scrollTop;
+                    const item = dataArray.splice(currentIndex, 1)[0];
+                    dataArray.splice(targetIndex, 0, item);
+                    currentIndex = targetIndex;
+                    updateCallback();
+                    if (containerId === 'myDeckManageList') renderMyDeckManageList();
+                    else if (containerId === 'oppDeckManageList') renderOppDeckManageList();
+                    container.scrollTop = prevScrollTop;
+                    container.querySelectorAll('.deck-manage-row').forEach((r, idx) => { if (idx === targetIndex) r.classList.add('drag-over'); if (idx === currentIndex) r.classList.add('dragging'); });
+                }
+            }
+
+            function handleTouchEnd() {
+                clearTimeout(touchLongPressTimer);
+                this.removeEventListener('touchmove', handleTouchMove);
+                this.removeEventListener('touchend', handleTouchEnd);
+                this.removeEventListener('touchcancel', handleTouchEnd);
+                if (touchClone && touchClone.parentNode) document.body.removeChild(touchClone);
+                touchClone = null;
+                container.querySelectorAll('.deck-manage-row').forEach(r => r.classList.remove('dragging', 'drag-over'));
+                if (isDragging) { isDragging = false; updateCallback(); }
+            }
+
+            container.querySelectorAll('.deck-manage-row').forEach(row => {
+                row.addEventListener('mousedown', handleMouseDown);
+                row.addEventListener('touchstart', handleTouchStart, { passive: true });
+            });
+        }
+
+        manageMyDeckBtn.addEventListener('click', function() { renderMyDeckManageList(); manageMyDeckModal.classList.add('active'); newMyDeckName.value = ''; setTimeout(() => newMyDeckName.focus(), 100); });
+        closeManageMyDeck.addEventListener('click', function() { manageMyDeckModal.classList.remove('active'); });
+        manageMyDeckModal.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+        addMyDeckBtn.addEventListener('click', function() {
+            const name = newMyDeckName.value.trim();
+            if (!name) { alert('請輸入牌組名稱'); return; }
+            if (myDecks.includes(name)) { alert('這個牌組已經存在了'); return; }
+            if (addMyDeck(name)) { loadDataFromStorage(); myDeckSelector.value = name; updateCurrentDeckIndicator(); renderMyDeckManageList(); newMyDeckName.value = ''; refreshUI(); }
+            else alert('新增牌組失敗');
+        });
+        newMyDeckName.addEventListener('keydown', function(e) { if (e.key === 'Enter') addMyDeckBtn.click(); });
+
+        manageOppDeckBtn.addEventListener('click', function() {
+            renderOppDeckManageList();
+            manageOppDeckModal.classList.add('active');
+            newOppDeckName.value = '';
+            setTimeout(() => newOppDeckName.focus(), 100);
+        });
+        closeManageOppDeck.addEventListener('click', function() { manageOppDeckModal.classList.remove('active'); });
+        manageOppDeckModal.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+        addOppDeckBtn.addEventListener('click', function() {
+            const name = newOppDeckName.value.trim();
+            if (!name) { alert('請輸入對手牌組名稱'); return; }
+            if (opponentDecks.includes(name)) { alert('這個對手牌組已經存在了'); return; }
+            if (addOpponentDeck(name)) {
+                loadDataFromStorage();
+                opponentDeckSelect.value = name;
+                renderOppDeckManageList();
+                oppDeckManageList.scrollTop = oppDeckManageList.scrollHeight;
+                newOppDeckName.value = '';
+                refreshUI();
+            } else alert('新增對手牌組失敗');
+        });
+        newOppDeckName.addEventListener('keydown', function(e) { if (e.key === 'Enter') addOppDeckBtn.click(); });
+
+        manageEventBtn.addEventListener('click', function() { renderEventManageList(); manageEventModal.classList.add('active'); newEventName.value = ''; setTimeout(() => newEventName.focus(), 100); });
+        closeManageEvent.addEventListener('click', function() { manageEventModal.classList.remove('active'); });
+        manageEventModal.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+        addEventBtn.addEventListener('click', function() {
+            const name = newEventName.value.trim();
+            if (!name) { alert('請輸入賽事名稱'); return; }
+            if (eventTypes.includes(name)) { alert('這個賽事已經存在了'); return; }
+            if (addEvent(name)) { loadDataFromStorage(); renderEventManageList(); newEventName.value = ''; eventType.value = name; refreshUI(); }
+            else alert('新增賽事失敗');
+        });
+        newEventName.addEventListener('keydown', function(e) { if (e.key === 'Enter') addEventBtn.click(); });
+
+        function getSharePieSVG() {
+            const stats = computeDeckStats();
+            const sortedDecks = [...myDecks].filter(deck => stats[deck] && stats[deck].total > 0);
+            const pieItems = getPieChartItems(stats, sortedDecks);
+            const total = pieItems.reduce((sum, item) => sum + item.stat.total, 0);
+            if (total === 0) return '<div style="text-align:center;color:#8a9bb0;font-size:0.8rem;">尚無數據</div>';
+            let segments = '', currentAngle = 0;
+            const centerX = 50, centerY = 50, radius = 45;
+            pieItems.forEach((item) => {
+                const stat = item.stat;
+                const percentage = total > 0 ? (stat.total / total) * 100 : 0;
+                const angle = (percentage / 100) * 360;
+                const color = item.color;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + angle;
+                currentAngle = endAngle;
+                const radStart = (startAngle - 90) * Math.PI / 180;
+                const radEnd = (endAngle - 90) * Math.PI / 180;
+                const x1 = centerX + radius * Math.cos(radStart);
+                const y1 = centerY + radius * Math.sin(radStart);
+                const x2 = centerX + radius * Math.cos(radEnd);
+                const y2 = centerY + radius * Math.sin(radEnd);
+                const largeArc = angle > 180 ? 1 : 0;
+                if (angle > 0.5) { segments += `<path d="M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${color}" stroke="white" stroke-width="2"/>`; }
+                else if (percentage > 0) { const midAngle = (startAngle + endAngle) / 2; const radMid = (midAngle - 90) * Math.PI / 180; const midX = centerX + (radius * 0.5) * Math.cos(radMid); const midY = centerY + (radius * 0.5) * Math.sin(radMid); segments += `<circle cx="${midX}" cy="${midY}" r="4" fill="${color}" stroke="white" stroke-width="1"/>`; }
+            });
+            if (segments === '' && total > 0) { segments = `<circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="${pieItems[0].color}" stroke="white" stroke-width="2"/>`; }
+            return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="#f0f2f5"/>${segments}<circle cx="50" cy="50" r="20" fill="white" stroke="#eef2f8" stroke-width="1.5"/><text x="50" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1a2639">${total}</text><text x="50" y="58" text-anchor="middle" font-size="6" fill="#6f7d93">場次</text></svg>`;
+        }
+
+        function getShareLegend() {
+            const stats = computeDeckStats();
+            const sortedDecks = [...myDecks].filter(deck => stats[deck] && stats[deck].total > 0);
+            const pieItems = getPieChartItems(stats, sortedDecks);
+            let html = '';
+            pieItems.forEach((item) => {
+                const stat = item.stat;
+                const drawText = stat.draws > 0 ? `-${stat.draws}` : '';
+                html += `<div class="legend-item"><span class="color-box" style="background:${item.color};"></span><span style="${item.isOther ? 'color:#6f7d93;' : ''}">${item.label}</span><span class="legend-value">${stat.wins}-${stat.losses}${drawText}</span></div>`;
+            });
+            return html;
+        }
+
+        function getAvgRate() {
+            const stats = computeDeckStats();
+            const sortedDecks = [...myDecks].filter(deck => stats[deck] && stats[deck].total > 0);
+            const decksWithData = sortedDecks.filter(d => (stats[d].total - stats[d].draws) > 0);
+            if (decksWithData.length === 0) return 0;
+            const avg = decksWithData.reduce((sum, d) => { const stat = stats[d]; const valid = stat.total - stat.draws; return sum + (stat.wins / valid) * 100; }, 0) / decksWithData.length;
+            return Math.round(avg);
+        }
+
+        function buildShareContent() {
+            document.getElementById('shareCaptureUsername').textContent = username;
+            const recent = getRecentBattles(3);
+            let battlesHtml = '';
+            if (recent.length === 0) { battlesHtml = '<div style="color:#8a9bb0;font-size:0.85rem;">尚無對戰記錄</div>'; }
+            else {
+                recent.forEach(b => {
+                    const resultText = b.result === 'win' ? '嬴' : (b.result === 'lose' ? '輸' : '雙敗');
+                    const resultClass = b.result;
+                    let turnText = '';
+                    if (b.turn === 'first') turnText = '先攻';
+                    else if (b.turn === 'last') turnText = '後攻';
+                    else if (b.turn === 'forgot') turnText = '忘了';
+                    const turnClass = b.turn === 'forgot' ? 'forgot' : '';
+                    const tags = stringToTags(b.tag);
+                    const tagHtml = tags.length > 0 ? tags.map(t => `<span class="tag-tag">#${t}</span>`).join('') : '';
+                    const noteShort = b.note ? `<div class="share-note">📝 ${b.note}</div>` : '';
+                    battlesHtml += `<div class="share-battle-item"><span class="result-badge ${resultClass}">${resultText}</span><span>${formatDate(b.date)}</span>${turnText ? `<span class="turn-tag ${turnClass}">${turnText}</span>` : ''}<span>${b.myTeam} vs ${b.opponentDeck}</span>${tagHtml}${noteShort}</div>`;
+                });
+            }
+            document.getElementById('shareCaptureBattles').innerHTML = battlesHtml;
+            document.getElementById('shareCapturePie').innerHTML = getSharePieSVG();
+            document.getElementById('shareCaptureLegend').innerHTML = getShareLegend();
+            document.getElementById('shareAvgRate').textContent = `平均勝率：${getAvgRate()}%`;
+        }
+
+        let currentImageData = null;
+
+        async function generateAndShowShareImage() {
+            shareResultImg.style.display = 'none';
+            shareImageOverlay.classList.add('active');
+            buildShareContent();
+            await new Promise(resolve => setTimeout(resolve, 100));
+            const captureArea = document.getElementById('shareCaptureArea');
+            captureArea.style.opacity = '1';
+            captureArea.style.zIndex = '1000';
+            captureArea.style.position = 'fixed';
+            captureArea.style.left = '50%';
+            captureArea.style.top = '50%';
+            captureArea.style.transform = 'translate(-50%, -50%)';
+            captureArea.style.pointerEvents = 'none';
+            try {
+                const canvas = await html2canvas(captureArea, { scale: 2, backgroundColor: '#f8faff', useCORS: true, logging: false, width: 650, height: captureArea.scrollHeight });
+                captureArea.style.opacity = '0';
+                captureArea.style.zIndex = '-1';
+                captureArea.style.position = 'fixed';
+                captureArea.style.left = '-9999px';
+                captureArea.style.top = '0';
+                captureArea.style.transform = 'none';
+                captureArea.style.pointerEvents = 'none';
+                currentImageData = canvas.toDataURL('image/png');
+                shareResultImg.src = currentImageData;
+                shareResultImg.style.display = 'block';
+            } catch (error) {
+                console.error('生成圖片失敗:', error);
+                shareResultImg.style.display = 'none';
+                alert('生成圖片失敗，請重試');
+                shareImageOverlay.classList.remove('active');
+                captureArea.style.opacity = '0';
+                captureArea.style.zIndex = '-1';
+                captureArea.style.position = 'fixed';
+                captureArea.style.left = '-9999px';
+                captureArea.style.top = '0';
+                captureArea.style.transform = 'none';
+                captureArea.style.pointerEvents = 'none';
+            }
+        }
+
+        shareBtn.addEventListener('click', function() { generateAndShowShareImage(); });
+        shareImageOverlay.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+
+        exportDbBtn.addEventListener('click', function() {
+            const data = exportData();
+            if (!data) { alert('無資料可匯出'); return; }
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pokemon_battle_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+
+        importDbBtn.addEventListener('click', function() { restoreFileInput.click(); });
+        restoreFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = event.target.result;
+                if (importData(data)) { loadDataFromStorage(); alert('資料匯入成功！'); }
+                else { alert('匯入失敗，請確認檔案格式正確'); }
+                restoreFileInput.value = '';
+            };
+            reader.readAsText(file);
+        });
+
+        function performSaveBattle() {
+            const date = battleDate.value;
+            const myTeamVal = myDeckSelector.value;
+            const eventVal = eventType.value;
+            const opponentDeckVal = opponentDeckSelect.value;
+            const turn = selectedTurn;
+            const note = battleNote.value.trim();
+            const tag = tagsToString(selectedTags);
+
+            if (!date) { alert('請選擇日期'); return; }
+            if (!myTeamVal || myTeamVal === '請先新增牌組') { alert('請選擇或新增一個牌組'); return; }
+            if (!eventVal || eventVal === '請先新增賽事') { alert('請選擇賽事'); return; }
+            if (!opponentDeckVal || opponentDeckVal === '請先新增對手牌組' || opponentDeckVal === '查無符合的對手牌組') { alert('請選擇對手牌組'); return; }
+            if (!selectedResult) { alert('請選擇結果'); return; }
+            if (!turn) { alert('請選擇先攻或後攻'); return; }
+
+            if (editingId !== null) {
+                const battle = appData.battles.find(b => b.id === editingId);
+                if (battle) {
+                    battle.date = date;
+                    battle.result = selectedResult;
+                    battle.myTeam = myTeamVal;
+                    battle.event = eventVal;
+                    battle.opponentDeck = opponentDeckVal;
+                    battle.note = note || null;
+                    battle.tag = tag || null;
+                    battle.turn = turn;
+                    saveData();
+                }
+                showToast('✅ 記錄已更新');
+                cancelEdit();
+            } else {
+                addBattle({ date, result: selectedResult, myTeam: myTeamVal, event: eventVal, opponentDeck: opponentDeckVal, note, tag, turn });
+                showToast('✅ 記錄已儲存');
+            }
+
+            lastConfirmedOppDeck = '';
+            if (opponentDeckSearch) opponentDeckSearch.value = '';
+            loadDataFromStorage();
+
+            if (opponentDecks.length > 0) opponentDeckSelect.value = opponentDecks[0];
+            else opponentDeckSelect.value = '';
+
+            resultBtnGroup.querySelectorAll('.result-btn').forEach(b => b.classList.remove('active'));
+            selectedResult = null;
+            lastSelectedResult = null;
+
+            turnBtnGroup.querySelectorAll('.turn-btn').forEach(b => b.classList.remove('active-first', 'active-last', 'active-forgot'));
+            selectedTurn = '';
+            lastSelectedTurn = '';
+
+            tagSelectGroup.querySelectorAll('.tag-select-btn').forEach(b => b.classList.remove('active'));
+            selectedTags = [];
+
+            battleNote.value = '';
+            setDefaultDate();
+        }
+
+        document.getElementById('saveBattleBtn').addEventListener('click', function() {
+            const opponentDeckVal = opponentDeckSelect.value;
+            if (isM6SealedDeck(opponentDeckVal) && opponentDeckVal !== lastConfirmedOppDeck) {
+                openM6Confirm(opponentDeckVal, true);
+                return;
+            }
+            performSaveBattle();
+        });
+
+        showAllBtn.addEventListener('click', function() {
+            filterYear = '';
+            filterMonth = '';
+            filterTag = '';
+            filterDeck = '';
+            filterYearSelect.value = '';
+            filterMonthSelect.value = '';
+            filterTagSelect.value = '';
+            filterDeckSelect.value = '';
+            updateMonthOptions();
+            loadDataFromStorage();
+            renderAllRecords();
+            allRecordsModal.classList.add('active');
+        });
+
+        closeAllModal.addEventListener('click', function() { allRecordsModal.classList.remove('active'); });
+        allRecordsModal.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+
+        filterYearSelect.addEventListener('change', function() { filterYear = this.value; updateMonthOptions(); if (!filterYear) filterMonth = ''; else filterMonth = filterMonthSelect.value; renderAllRecords(); });
+        filterMonthSelect.addEventListener('change', function() { filterMonth = this.value; renderAllRecords(); });
+        filterTagSelect.addEventListener('change', function() { filterTag = this.value; renderAllRecords(); });
+        filterDeckSelect.addEventListener('change', function() { filterDeck = this.value; renderAllRecords(); });
+        filterResetBtn.addEventListener('click', function() {
+            filterYear = ''; filterMonth = ''; filterTag = ''; filterDeck = '';
+            filterYearSelect.value = ''; filterMonthSelect.value = ''; filterTagSelect.value = ''; filterDeckSelect.value = '';
+            updateMonthOptions();
+            renderAllRecords();
+        });
+
+        usernameInput.addEventListener('change', function() { const newName = this.value.trim() || '使用者'; setUsername(newName); username = newName; });
+        usernameInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') this.blur(); });
+        usernameInput.addEventListener('focus', function() { this.select(); });
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appData = {
+                        battles: parsed.battles || [],
+                        myDecks: parsed.myDecks || [],
+                        opponentDecks: parsed.opponentDecks || [],
+                        events: parsed.events || ['GYM/店家賽', '高級球', '大師球', '紀念球', '個人玩', '開放賽', 'Live'],
+                        settings: parsed.settings || { username: '使用者' },
+                        nextId: parsed.nextId || 1
+                    };
+                }
+                return true;
+            } catch (e) { console.error('載入資料失敗:', e); return false; }
+        }
+
+        function saveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); return true; } catch (e) { console.error('儲存資料失敗:', e); return false; } }
+        function getBattles() { return [...appData.battles].sort((a, b) => { if (a.date > b.date) return -1; if (a.date < b.date) return 1; return b.id - a.id; }); }
+        function getMyDecks() { return [...appData.myDecks]; }
+        function getOpponentDecks() { return [...appData.opponentDecks]; }
+        function getEvents() { return [...appData.events]; }
+        function getUsername() { return appData.settings.username || '使用者'; }
+        function setUsername(name) { appData.settings.username = name; saveData(); }
+        function addBattle(data) { const newBattle = { id: appData.nextId++, date: data.date, result: data.result, myTeam: data.myTeam, event: data.event, opponentDeck: data.opponentDeck, note: data.note || null, tag: data.tag || null, turn: data.turn || null }; appData.battles.push(newBattle); saveData(); return newBattle; }
+        function deleteBattleById(id) { const index = appData.battles.findIndex(b => b.id === id); if (index === -1) return false; appData.battles.splice(index, 1); saveData(); return true; }
+        function deleteAllBattles() { appData.battles = []; saveData(); }
+        function addMyDeck(name) { if (appData.myDecks.includes(name)) return false; appData.myDecks.push(name); saveData(); return true; }
+        function updateMyDeck(oldName, newName) { const idx = appData.myDecks.indexOf(oldName); if (idx === -1) return; appData.myDecks[idx] = newName; appData.battles.forEach(b => { if (b.myTeam === oldName) b.myTeam = newName; }); saveData(); }
+        function deleteMyDeck(name) { appData.myDecks = appData.myDecks.filter(d => d !== name); appData.battles = appData.battles.filter(b => b.myTeam !== name); saveData(); }
+        function addOpponentDeck(name) { if (appData.opponentDecks.includes(name)) return false; appData.opponentDecks.push(name); saveData(); return true; }
+        function updateOpponentDeck(oldName, newName) { const idx = appData.opponentDecks.indexOf(oldName); if (idx === -1) return; appData.opponentDecks[idx] = newName; appData.battles.forEach(b => { if (b.opponentDeck === oldName) b.opponentDeck = newName; }); saveData(); }
+        function deleteOpponentDeck(name) { appData.opponentDecks = appData.opponentDecks.filter(d => d !== name); appData.battles = appData.battles.filter(b => b.opponentDeck !== name); saveData(); }
+        function addEvent(name) { if (appData.events.includes(name)) return false; appData.events.push(name); saveData(); return true; }
+        function updateEvent(oldName, newName) { const idx = appData.events.indexOf(oldName); if (idx === -1) return; appData.events[idx] = newName; appData.battles.forEach(b => { if (b.event === oldName) b.event = newName; }); saveData(); }
+        function deleteEvent(name) { appData.events = appData.events.filter(e => e !== name); appData.battles = appData.battles.filter(b => b.event !== name); saveData(); }
+        function exportData() { return JSON.stringify(appData, null, 2); }
+        function importData(jsonStr) {
+            try {
+                const data = JSON.parse(jsonStr);
+                if (!data.battles || !data.myDecks || !data.opponentDecks || !data.events) return false;
+                appData = data;
+                saveData();
+                return true;
+            } catch (e) { console.error('匯入失敗:', e); return false; }
+        }
+
+        function init() {
+            showLoading();
+            try {
+                loadData();
+                battles = getBattles();
+                myDecks = getMyDecks();
+                opponentDecks = getOpponentDecks();
+                eventTypes = getEvents();
+                username = getUsername();
+                usernameInput.value = username;
+                syncDeckSelectors();
+                syncOpponentSelect();
+                syncEventSelect();
+                setDefaultDate();
+                updateYearOptions();
+                updateFilterDeckOptions();
+                resultBtnGroup.querySelectorAll('.result-btn').forEach(b => b.classList.remove('active'));
+                selectedResult = null;
+                lastSelectedResult = null;
+                turnBtnGroup.querySelectorAll('.turn-btn').forEach(b => { b.classList.remove('active-first', 'active-last', 'active-forgot'); if (b.dataset.turn === lastSelectedTurn) { if (lastSelectedTurn === 'first') b.classList.add('active-first'); else if (lastSelectedTurn === 'last') b.classList.add('active-last'); else if (lastSelectedTurn === 'forgot') b.classList.add('active-forgot'); selectedTurn = lastSelectedTurn; } });
+                if (lastEventType && eventTypes.includes(lastEventType)) eventType.value = lastEventType;
+                refreshUI();
+                hideLoading();
+            } catch (error) {
+                console.error('初始化失敗:', error);
+                battleListEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#dc3545;"></i>初始化失敗<br><span style="font-size:0.8rem;">${error.message}</span></div>`;
+                hideLoading();
+            }
+        }
+
+        init();
+        document.querySelectorAll('#battleDate, #eventType, #opponentDeck, #battleNote').forEach(el => {
+            el.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('saveBattleBtn').click(); } });
+        });
+    </script>
+</body>
+</html>

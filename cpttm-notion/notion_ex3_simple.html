@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chapter 3 課堂實操練習：個人 OKR 目標與行動追蹤儀表板 | Ka Ian</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../courses.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" role="navigation">
+        <button class="hamburger" id="hamburger" aria-label="選單">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links-left" id="navLinks">
+            <a href="index.html">Notion</a>
+            <a href="index.html#course-materials">課程內容</a>
+            <a href="index.html#hands-on-exercises">實作練習</a>
+        </div>
+    </nav>
+
+    <div class="container" id="top">
+        <section>
+            <div class="ex-header-bar">
+                <h2 class="section-title">🎯 Chapter 3 課堂實操練習：個人 OKR 目標與行動追蹤儀表板</h2>
+                <a href="index.html" class="handson-btn">← Back to Course</a>
+            </div>
+            <div class="course-meta-pills">
+                <span class="course-pill">🗂️ Notion Office Efficiency</span>
+                <span class="course-pill">💻 Hands-on Exercise 3</span>
+                <span class="course-pill">🎯 OKR 畫廊 × 行動清單 × 日曆排程</span>
+            </div>
+            <div class="ex-prose">
+                <p><strong>📌 練習目標</strong></p>
+                <p>將日常待辦與個人規劃升級為視覺化的 <strong>OKR（Objectives and Key Results，目標與關鍵結果）</strong>儀表板。學習在 Notion 中建立「<strong>關鍵結果（Key Results, KR）</strong>」與「<strong>關鍵行動（Tasks）</strong>」雙資料庫關聯（<strong>Relation</strong>），透過勾選行動項目並使用 <strong>Rollup</strong> 自動計算達成百分比（如 <code>0%</code>、<code>10%</code>），同時結合<strong>上方畫廊視圖（Gallery View）</strong>與<strong>下方「左表格 ＋ 右日曆（Calendar View）」雙欄排版</strong>，打造一目了然的每週 OKR Check-in 追蹤系統。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🛠️ 第一部分：功能要求</h2>
+            <div class="ex-prose">
+                <ol>
+                    <li>建立兩個核心資料庫：「<strong>關鍵結果（Key Results）</strong>」與「<strong>關鍵行動清單（Tasks）</strong>」，並透過雙向 <strong>Relation（關聯關係）</strong>串聯，讓每項關鍵行動都能對應到所屬的 KR 目標。</li>
+                    <li>在「關鍵結果（Key Results）」資料庫中設定時間週期（Date）、優先級／狀態標籤（Select），並建立 <strong>Rollup（彙總）</strong>欄位自動計算底下關聯行動的完成百分比（例如 10 個閱讀任務完成 1 個即自動顯示 <code>10%</code>）。</li>
+                    <li>將「關鍵結果（Key Results）」切換為<strong>畫廊視圖（Gallery View）</strong>，搭配封面圖片與卡片屬性顯示，呈現目標進度總覽。</li>
+                    <li>在頁面下方建立<strong>雙欄並排排版（Columns）</strong>：左側放置「<strong>關鍵行動清單（Table View）</strong>」，右側嵌入同一個資料庫的<strong>連結資料庫日曆視圖（Linked View - Calendar）</strong>，同步檢視本週待辦與排程。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">✍️ 第二部分：所需輸入的 OKR 範例資料</h2>
+            <div class="ex-prose">
+                <h3>【資料庫一：關鍵結果（Key Results）】</h3>
+                <p>代表本季想達成的具體可衡量成果（將以畫廊卡片呈現進度）：</p>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr><th>關鍵結果名稱（Key Result）</th><th>所屬目標領域</th><th>目標週期</th><th>優先級</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>論文完善與定稿</td>
+                            <td>O1 學術研究推進</td>
+                            <td>2026-07-14 → 2026-07-18</td>
+                            <td>很重要</td>
+                        </tr>
+                        <tr>
+                            <td>完成計劃書撰寫</td>
+                            <td>O1 學術研究推進</td>
+                            <td>2026-07-15 → 2026-07-24</td>
+                            <td>重要</td>
+                        </tr>
+                        <tr>
+                            <td>學習煮 5 道新菜式</td>
+                            <td>O2 生活技能拓展</td>
+                            <td>2026-07-01 → 2026-07-31</td>
+                            <td>普通</td>
+                        </tr>
+                        <tr>
+                            <td>完成半馬 21KM 挑戰</td>
+                            <td>O3 健康體能提升</td>
+                            <td>2026-07-15 → 2026-08-15</td>
+                            <td>很重要</td>
+                        </tr>
+                        <tr>
+                            <td>看 10 本書</td>
+                            <td>O2 生活技能拓展</td>
+                            <td>2026-07-01 → 2026-09-30</td>
+                            <td>普通</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ex-prose">
+                <h3>【資料庫二：關鍵行動清單（Tasks）】</h3>
+                <p>代表推動上述 KR 的具體執行動作（勾選「完成？」後將自動連動上方 KR 卡片進度）：</p>
+            </div>
+            <div class="ex-table-wrap">
+                <table class="ex-table">
+                    <thead>
+                        <tr><th>行動名稱</th><th>所屬關鍵結果（KR）</th><th>執行日期</th><th>完成？</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>檢查 citations</td><td>論文完善與定稿</td><td>2026-07-15</td><td>☐</td></tr>
+                        <tr><td>檢查錯字</td><td>論文完善與定稿</td><td>2026-07-16</td><td>☐</td></tr>
+                        <tr><td>計劃書會議</td><td>完成計劃書撰寫</td><td>2026-07-30</td><td>☐</td></tr>
+                        <tr><td>練習煮牛肉麵</td><td>學習煮 5 道新菜式</td><td>2026-07-14</td><td>☐</td></tr>
+                        <tr><td>練跑 10KM</td><td>完成半馬 21KM 挑戰</td><td>2026-07-17</td><td>☐</td></tr>
+                        <tr><td>讀完《科學怪人》</td><td>看 10 本書</td><td>—</td><td>☑（已勾選）</td></tr>
+                        <tr><td>讀完《時空旅人》</td><td>看 10 本書</td><td>—</td><td>☐</td></tr>
+                        <tr><td>（補充：約朋友食 dinner）</td><td>—（純生活行程，不綁定 KR）</td><td>2026-07-16</td><td>☐</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="ex-prose">
+                <p style="margin-top:0.6rem; font-size:0.92rem; color:#555555;">※ 提示：若在「看 10 本書」底下建立 10 本書的閱讀任務並勾選其中 1 本，上方 KR 卡片的進度即會自動顯示 <strong>10%</strong>（本練習先輸入 2 筆書籍範例，可自行擴充至 10 筆體驗 10% 計算效果）。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🧭 第三部分：學生詳細實操步驟教學</h2>
+            <div class="ex-prose">
+                <h3>Step 1：建立主頁面與兩個核心資料庫</h3>
+                <ol>
+                    <li>建立一個新頁面，命名為「<strong>個人 OKR 目標與行動管理</strong>」，點擊右上角 <span class="ex-code">•••</span> 開啟 <strong>Full width（全寬頁面）</strong>，讓畫廊與雙欄日曆有充足顯示空間。</li>
+                    <li>在頁面輸入 <span class="ex-code">/table</span> ➔ 選擇 <strong>Table view</strong> ➔ 點擊 <strong>+ New database</strong>，建立第一個資料庫並命名為「<strong>Key Results（關鍵結果）</strong>」。</li>
+                    <li>依序設定欄位並填入第二部分【資料庫一】的 5 筆資料：
+                        <ul>
+                            <li>「關鍵結果名稱」：預設 Title 欄位</li>
+                            <li>「所屬目標領域」：屬性選 <strong>Select</strong>（新增 <span class="ex-code">O1 學術研究推進</span>、<span class="ex-code">O2 生活技能拓展</span>、<span class="ex-code">O3 健康體能提升</span>）</li>
+                            <li>「目標週期」：屬性選 <strong>Date</strong>（開啟 <strong>End date</strong> 輸入起訖日期）</li>
+                            <li>「優先級」：屬性選 <strong>Select</strong>（設定標籤顏色：<span class="ex-code">很重要</span> 粉紅色、<span class="ex-code">重要</span> 黃色、<span class="ex-code">普通</span> 綠色）</li>
+                        </ul>
+                    </li>
+                    <li>在下方空白處再輸入 <span class="ex-code">/table</span> 建立第二個資料庫命名為「<strong>Tasks（關鍵行動清單）</strong>」，設定「執行日期（<strong>Date</strong>）」與「完成？（<strong>Checkbox</strong>）」，並填入【資料庫二】的行動資料。</li>
+                </ol>
+
+                <h3>Step 2：設定雙向關聯（Relation）與自動進度彙總（Rollup）</h3>
+                <ol>
+                    <li>在「Tasks（關鍵行動清單）」右側點擊 <span class="ex-code">+</span>，選擇 <strong>Relation（關聯關係）</strong>，連結至「<strong>Key Results（關鍵結果）</strong>」並開啟雙向顯示，將欄位命名為「<strong>所屬 KR</strong>」。</li>
+                    <li>逐列點擊「所屬 KR」儲存格，將各項行動連結到對應的關鍵結果（例如將「檢查 citations」與「檢查錯字」連結至「論文完善與定稿」；「約朋友食 dinner」屬於純社交行程，可留空不綁定 KR）。</li>
+                    <li>回到「Key Results（關鍵結果）」資料庫，新增一個 <strong>Rollup（彙總）</strong>欄位命名為「<strong>達成進度</strong>」：
+                        <ul>
+                            <li><strong>Relation</strong>：選擇「Tasks（關鍵行動清單）」</li>
+                            <li><strong>Property</strong>：選擇「完成？」</li>
+                            <li><strong>Calculate</strong>：選擇 <strong>Percent checked（已勾選百分比）</strong></li>
+                        </ul>
+                    </li>
+                    <li>測試連動效果：在下方 Tasks 表格中勾選「讀完《科學怪人》」的「完成？」核取方塊，觀察上方「看 10 本書」的「達成進度」欄位是否立即自動更新百分比！</li>
+                </ol>
+
+                <h3>Step 3：將關鍵結果切換為「畫廊視圖（Gallery View）」</h3>
+                <ol>
+                    <li>點開「Key Results（關鍵結果）」資料庫中各筆項目的頁面，為它們加上 <strong>Cover（封面圖片）</strong>與 <strong>Icon（圖示）</strong>。</li>
+                    <li>在該資料庫左上角點擊檢視旁的 <span class="ex-code">+</span>，選擇 <strong>Gallery（畫廊）</strong>，命名為「<strong>KR 進度總覽</strong>」。</li>
+                    <li>點擊資料庫右上角 <span class="ex-code">•••</span> ➔ <strong>Layout（版面配置）</strong>，將 <strong>Card preview</strong> 設為 <strong>Page cover（頁面封面）</strong>，<strong>Card size</strong> 設為 <strong>Small（小）</strong>。</li>
+                    <li>點擊 <span class="ex-code">•••</span> ➔ <strong>Properties（屬性）</strong>，開啟顯示「目標週期」、「優先級」與「達成進度」，即可呈現上方整齊的 OKR 視覺化卡片列。</li>
+                </ol>
+
+                <h3>Step 4：建立下方「左表格 ＋ 右日曆」雙欄 OKR Check-in 版面</h3>
+                <ol>
+                    <li>在畫廊視圖下方輸入 <span class="ex-code">/linked</span>，選擇 <strong>Linked view of data source（連結資料庫檢視）</strong>，資料來源選取「<strong>Tasks（關鍵行動清單）</strong>」。</li>
+                    <li>為這個連結檢視選擇 <strong>Calendar（日曆）</strong>版面，系統會自動依「執行日期」將「牛肉麵」、「檢查 citations」、「檢查錯字」、「跑 10KM」等行動排入月曆格子中。</li>
+                    <li><strong>設定雙欄並排</strong>：按住右側日曆區塊左側的「<strong>⠿</strong>」六點抓手，將整個日曆區塊向右拖曳至「Tasks（關鍵行動清單）」表格的最右側，出現<strong>藍色垂直指示線</strong>後放開，即可完成「左邊勾選任務、右邊查看日曆排程」的 OKR 儀表板！</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">🤔 第四部分：思考</h2>
+            <div class="ex-prose">
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q1</span>
+                        <p class="ex-q-text">在範例資料中，「約朋友食 dinner」出現在下方的 Tasks 清單與日曆中，但卻沒有關聯到任何一個 Key Result（KR）。在 OKR 管理中，這樣區分「推進 KR 的關鍵行動」與「一般日常行程」有什麼好處？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            把一般生活瑣事留空不綁定 KR，能避免無關事項稀釋 KR 的完成百分比計算，同時在檢視日曆時也能清楚分辨本週的時間是花在「推動重要目標（如論文、半馬）」還是「日常雜務」，幫助自己重新分配精力。
+                        </div>
+                    </details>
+                </div>
+
+                <div class="ex-q-card">
+                    <div class="ex-q-header">
+                        <span class="ex-q-num">Q2</span>
+                        <p class="ex-q-text">為什麼在右下方使用「Linked view（連結資料庫）」建立日曆視圖，而不是另外新建一個獨立的日曆資料庫？</p>
+                    </div>
+                    <details class="ex-ans-details">
+                        <summary class="ex-ans-summary">查看參考答案</summary>
+                        <div class="ex-ans-body">
+                            Linked view 與左側表格共用同一份底層資料源（Single Source of Truth）：在日曆中拖拉卡片修改日期，左側表格的「執行日期」會同步更新；在左側表格勾選「完成？」，上方 KR 畫廊卡片的達成百分比也會即時連動，完全不需要重複輸入兩次資料。
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <div class="ex-tip-box">
+            <h3>💡 小提醒</h3>
+            <p>這套「<strong>上方 Gallery 看目標進度 ＋ 左下 Table 勾選行動 ＋ 右下 Calendar 掌握時程</strong>」的版面結構，是 Notion 中最實用的個人 OKR 儀表板配置：既能透過 Rollup 量化成果，又能兼顧每天的日程安排！</p>
+        </div>
+
+        <hr class="divider">
+        <footer>
+            <span>© Designed and taught by Ka Ian · 2026 Last Modified: Monday, 30 Nov 2026</span>
+            <span><a href="#top" class="back-top" aria-label="回到頂端">↑</a></span>
+        </footer>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+    </script>
+</body>
+</html>
