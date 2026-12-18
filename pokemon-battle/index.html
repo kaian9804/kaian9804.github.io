@@ -23,10 +23,10 @@
     <div class="app">
         <div class="header">
             <div class="logo"><h1><img src="icon.png" alt="icon"><span class="logo-text">Pokemon Card Games</span></h1></div>
-            <div class="user-profile"><i class="fas fa-user-circle"></i><input type="text" class="username-edit" id="usernameInput" value="使用者" maxlength="16" placeholder="名稱"><span class="record-badge" id="totalWinRateBadge"><i class="fas fa-trophy" style="color:#d4a22a;"></i> 0%</span></div>
+            <div class="user-profile"><i class="fas fa-user-circle"></i><input type="text" class="username-edit" id="usernameInput" value="使用者" maxlength="16" placeholder="名稱"><span class="record-badge" id="totalWinRateBadge"><i class="fas fa-trophy" style="color:#3b4cca;"></i> 0%</span></div>
         </div>
         <div class="deck-selector">
-            <div class="select-wrapper"><i class="fas fa-thumbs-up" style="color:#5e9b75; font-size:1.1rem; margin-right:4px;"></i><select id="myDeckSelector"><option value="">載入中...</option></select><button class="btn-manage" id="manageMyDeckBtn"><i class="fas fa-cog"></i></button></div>
+            <div class="select-wrapper"><i class="fas fa-thumbs-up" style="color:#3b4cca; font-size:1.1rem; margin-right:4px;"></i><select id="myDeckSelector"><option value="">載入中...</option></select><button class="btn-manage" id="manageMyDeckBtn"><i class="fas fa-cog"></i></button></div>
             <div class="deck-stats-mini"><div><span class="stat-label">總記錄：</span><span class="stat-value" id="totalMatchesDisplay">0</span><span class="stat-label"> 場 · 總勝率：</span><span class="stat-value" id="totalWinRateDisplay">0%</span></div></div>
         </div>
         <div class="section">
@@ -57,13 +57,13 @@
             </div>
         </div>
         <div class="section">
-            <div class="section-header"><h3><i class="fas fa-list-ul" style="color:#5e9b75;"></i> 近期對戰</h3><div class="header-actions"><button class="btn-more" id="showAllBtn"><i class="fas fa-chevron-down"></i> 更多</button></div></div>
+            <div class="section-header"><h3><i class="fas fa-list-ul" style="color:#3b4cca;"></i> 近期對戰</h3><div class="header-actions"><button class="btn-more" id="showAllBtn"><i class="fas fa-chevron-down"></i> 更多</button></div></div>
             <div class="battle-list" id="battleList"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> 載入中...</div></div>
         </div>
         <div class="section">
             <div class="my-deck-stats" id="myDeckStats">
                 <div class="my-deck-stats-header">
-                    <div class="my-deck-stats-title"><i class="fas fa-chart-pie" style="color:#5e9b75;"></i> 我的牌組勝率</div>
+                    <div class="my-deck-stats-title"><i class="fas fa-chart-pie" style="color:#3b4cca;"></i> 我的牌組勝率</div>
                     <div class="chart-toggle-group" id="chartToggleGroup">
                         <button class="chart-toggle-btn active" data-chart="list"><i class="fas fa-list"></i> 嬴輸雙敗</button>
                         <button class="chart-toggle-btn" data-chart="grouped"><i class="fas fa-chart-bar"></i> 先後比</button>
@@ -78,15 +78,15 @@
         <div class="footer-meta" id="footerMeta"><i class="fas fa-database"></i> 共 0 場 · 載入中...</div>
         <div class="designer-credit">Designed by <a href="https://kaian9804.github.io/" target="_blank">Ka Ian</a></div>
 
-        <div class="modal-overlay" id="addDeckModal"><div class="modal-box" style="max-width:400px;"><h3><i class="fas fa-plus-circle" style="color:#5e9b75;"></i> 新增牌組</h3><div class="form-group"><label>牌組名稱</label><input type="text" id="newDeckName" placeholder="輸入新牌組名稱" maxlength="30"></div><div class="btn-group" style="justify-content:flex-end;"><button class="btn btn-outline" id="cancelDeckBtn">取消</button><button class="btn btn-primary" id="confirmDeckBtn"><i class="fas fa-check"></i> 新增</button></div></div></div>
+        <div class="modal-overlay" id="addDeckModal"><div class="modal-box" style="max-width:400px;"><h3><i class="fas fa-plus-circle" style="color:#3b4cca;"></i> 新增牌組</h3><div class="form-group"><label>牌組名稱</label><input type="text" id="newDeckName" placeholder="輸入新牌組名稱" maxlength="30"></div><div class="btn-group" style="justify-content:flex-end;"><button class="btn btn-outline" id="cancelDeckBtn">取消</button><button class="btn btn-primary" id="confirmDeckBtn"><i class="fas fa-check"></i> 新增</button></div></div></div>
 
-        <div class="modal-overlay" id="manageMyDeckModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-thumbs-up" style="color:#5e9b75;"></i> 管理我的牌組</span><button class="btn-close-modal" id="closeManageMyDeck">&times;</button></h3><div class="modal-body"><div class="sort-hint"><i class="fas fa-arrows-alt-v"></i> 按住整行拖曳可調整牌組順序</div><div id="myDeckManageList"></div><div style="margin-top:0.3rem; display:flex; gap:0.3rem;"><input type="text" id="newMyDeckName" placeholder="輸入新牌組名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addMyDeckBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
+        <div class="modal-overlay" id="manageMyDeckModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-thumbs-up" style="color:#3b4cca;"></i> 管理我的牌組</span><button class="btn-close-modal" id="closeManageMyDeck">&times;</button></h3><div class="modal-body"><div class="sort-hint"><i class="fas fa-arrows-alt-v"></i> 按住整行拖曳可調整牌組順序</div><div id="myDeckManageList"></div><div style="margin-top:0.3rem; display:flex; gap:0.3rem;"><input type="text" id="newMyDeckName" placeholder="輸入新牌組名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addMyDeckBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
 
-        <div class="modal-overlay" id="manageOppDeckModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-layer-group" style="color:#5e9b75;"></i> 管理對手牌組</span><button class="btn-close-modal" id="closeManageOppDeck">&times;</button></h3><div class="modal-body"><div class="sort-hint"><i class="fas fa-arrows-alt-v"></i> 點擊上下箭頭或按住拖曳可調整順序</div><div id="oppDeckManageList"></div><div style="margin-top:0.45rem; display:flex; gap:0.3rem;"><input type="text" id="newOppDeckName" placeholder="輸入新對手牌組名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addOppDeckBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
+        <div class="modal-overlay" id="manageOppDeckModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-layer-group" style="color:#3b4cca;"></i> 管理對手牌組</span><button class="btn-close-modal" id="closeManageOppDeck">&times;</button></h3><div class="modal-body"><div class="sort-hint"><i class="fas fa-arrows-alt-v"></i> 點擊上下箭頭或按住拖曳可調整順序</div><div id="oppDeckManageList"></div><div style="margin-top:0.45rem; display:flex; gap:0.3rem;"><input type="text" id="newOppDeckName" placeholder="輸入新對手牌組名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addOppDeckBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
 
-        <div class="modal-overlay" id="manageEventModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-trophy" style="color:#5e9b75;"></i> 管理賽事</span><button class="btn-close-modal" id="closeManageEvent">&times;</button></h3><div class="modal-body"><div id="eventManageList"></div><div style="margin-top:0.3rem; display:flex; gap:0.3rem;"><input type="text" id="newEventName" placeholder="輸入新賽事名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addEventBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
+        <div class="modal-overlay" id="manageEventModal"><div class="modal-box" style="max-width:500px;"><h3><span><i class="fas fa-trophy" style="color:#3b4cca;"></i> 管理賽事</span><button class="btn-close-modal" id="closeManageEvent">&times;</button></h3><div class="modal-body"><div id="eventManageList"></div><div style="margin-top:0.3rem; display:flex; gap:0.3rem;"><input type="text" id="newEventName" placeholder="輸入新賽事名稱" style="flex:1; padding:0.25rem 0.4rem; border:1px solid #dce2ec; border-radius:8px; font-size:0.8rem; min-height:34px;"><button class="btn btn-primary" id="addEventBtn" style="flex-shrink:0; padding:0.2rem 0.6rem; font-size:0.75rem; min-height:34px;"><i class="fas fa-plus"></i> 新增</button></div></div></div></div>
 
-        <div class="modal-overlay" id="allRecordsModal"><div class="modal-box"><h3><span><i class="fas fa-database" style="color:#5e9b75;"></i> 全部對戰記錄</span><button class="btn-close-modal" id="closeAllModal">&times;</button></h3><div class="modal-body"><div class="filter-bar" id="filterBar"><div class="filter-group filter-date-group"><label><i class="far fa-calendar-alt"></i> 日期</label><select id="filterYear"><option value="">全部年份</option></select><span class="date-sep">-</span><select id="filterMonth" disabled><option value="">全部月份</option></select></div><div class="filter-group"><label><i class="fas fa-tag"></i> 標籤</label><select id="filterTag"><option value="">全部</option><option value="手氣好順">#手氣好順</option><option value="手氣好差">#手氣好差</option><option value="好有挑戰性">#好有挑戰性</option><option value="克屬">#克屬</option></select></div><div class="filter-group"><label><i class="fas fa-thumbs-up"></i> 牌組</label><select id="filterDeck"><option value="">全部</option></select></div><button class="filter-reset" id="filterResetBtn"><i class="fas fa-undo"></i> 重置</button><span class="filter-stats" id="filterStats">顯示 0 筆記錄</span></div><div id="allRecordsBody"></div></div></div></div>
+        <div class="modal-overlay" id="allRecordsModal"><div class="modal-box"><h3><span><i class="fas fa-database" style="color:#3b4cca;"></i> 全部對戰記錄</span><button class="btn-close-modal" id="closeAllModal">&times;</button></h3><div class="modal-body"><div class="filter-bar" id="filterBar"><div class="filter-group filter-date-group"><label><i class="far fa-calendar-alt"></i> 日期</label><select id="filterYear"><option value="">全部年份</option></select><span class="date-sep">-</span><select id="filterMonth" disabled><option value="">全部月份</option></select></div><div class="filter-group"><label><i class="fas fa-tag"></i> 標籤</label><select id="filterTag"><option value="">全部</option><option value="手氣好順">#手氣好順</option><option value="手氣好差">#手氣好差</option><option value="好有挑戰性">#好有挑戰性</option><option value="克屬">#克屬</option></select></div><div class="filter-group"><label><i class="fas fa-thumbs-up"></i> 牌組</label><select id="filterDeck"><option value="">全部</option></select></div><button class="filter-reset" id="filterResetBtn"><i class="fas fa-undo"></i> 重置</button><span class="filter-stats" id="filterStats">顯示 0 筆記錄</span></div><div id="allRecordsBody"></div></div></div></div>
 
         <div class="share-image-overlay" id="shareImageOverlay"><div class="share-image-box" id="shareImageBox"><img id="shareResultImg" src="" alt="分享圖片"></div></div>
 
@@ -97,16 +97,16 @@
         <div class="share-header"><div class="share-title"><img src="icon.png" alt="icon" style="height:56px;"><span>Pokemon Card Games</span></div><div class="share-username" id="shareCaptureUsername">使用者</div></div>
         <div class="share-divider"></div>
         <div class="share-pokemon-icons"><span>⚡</span><span>🔥</span><span>💧</span><span>🌿</span><span>🛡️</span></div>
-        <div class="share-section-title"><i class="fas fa-list-ul" style="color:#5e9b75;"></i> 近期對戰</div>
+        <div class="share-section-title"><i class="fas fa-list-ul" style="color:#3b4cca;"></i> 近期對戰</div>
         <div id="shareCaptureBattles"></div>
-        <div style="margin-top:8px;"><div class="share-section-title"><i class="fas fa-chart-pie" style="color:#5e9b75;"></i> 我的牌組勝率</div><div class="share-pie-area"><div class="share-pie-container" id="shareCapturePie"></div><div class="share-pie-legend" id="shareCaptureLegend"></div></div><div class="share-avg-rate" id="shareAvgRate">平均勝率：0%</div></div>
+        <div style="margin-top:8px;"><div class="share-section-title"><i class="fas fa-chart-pie" style="color:#3b4cca;"></i> 我的牌組勝率</div><div class="share-pie-area"><div class="share-pie-container" id="shareCapturePie"></div><div class="share-pie-legend" id="shareCaptureLegend"></div></div><div class="share-avg-rate" id="shareAvgRate">平均勝率：0%</div></div>
         <div class="share-footer">Generated by Pokemon Card Games</div>
     </div>
 
     
         <div class="modal-overlay" id="m6ConfirmModal">
             <div class="modal-box confirm-m6-box">
-                <h3><span><i class="fas fa-exclamation-circle" style="color:#5e9b75;"></i> 牌組確認</span></h3>
+                <h3><span><i class="fas fa-exclamation-circle" style="color:#3b4cca;"></i> 牌組確認</span></h3>
                 <div class="confirm-m6-msg" id="m6ConfirmMsg">對手牌組為「m6現開牌組」，請確認是否正確？</div>
                 <div class="confirm-m6-actions">
                     <button class="btn btn-primary" id="m6YesBtn">YES</button>
@@ -424,7 +424,7 @@
             const totalRate = total === 0 ? 0 : Math.round((wins / total) * 100);
             totalMatchesDisplay.textContent = total;
             totalWinRateDisplay.textContent = totalRate + '%';
-            totalWinRateBadge.innerHTML = `<i class="fas fa-trophy" style="color:#d4a22a;"></i> ${totalRate}%`;
+            totalWinRateBadge.innerHTML = `<i class="fas fa-trophy" style="color:#3b4cca;"></i> ${totalRate}%`;
         }
 
         function computeDeckStats() {
@@ -448,7 +448,7 @@
             const rankedDecks = [...sortedDecks].sort((a, b) => stats[b].total - stats[a].total);
             const top5 = rankedDecks.slice(0, 5);
             const rest = rankedDecks.slice(5);
-            const colors = ['#CDE9D6', '#D2E4FD', '#FFF1CB', '#F8D3CF', '#E8D5F5'];
+            const colors = ['#FF6B6B', '#FFB347', '#FFD93D', '#6BCB77', '#4ECDC4'];
             const items = top5.map((deck, index) => ({
                 label: deck,
                 stat: stats[deck],
@@ -546,7 +546,7 @@
                 let avgRate = 0;
                 const decksWithData = sortedDecks.filter(d => { const stat = stats[d]; return (stat.total - stat.draws) > 0; });
                 if (decksWithData.length > 0) { avgRate = Math.round(decksWithData.reduce((sum, d) => { const stat = stats[d]; const valid = stat.total - stat.draws; return sum + (stat.wins / valid) * 100; }, 0) / decksWithData.length); }
-                myDeckStatsListEl.innerHTML = `<div class="chart-pie-wrapper"><div class="chart-pie-container"><svg class="chart-pie" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg"><circle cx="75" cy="75" r="65" fill="#faf8f5"/>${pieSegments}<circle cx="75" cy="75" r="32" fill="white" stroke="#eef2f8" stroke-width="1"/></svg><div class="chart-pie-center"><span class="total">${total}</span><span class="label">總場次</span></div></div><div class="chart-pie-legend">${legendHtml}<div style="margin-top:0.2rem; font-size:0.6rem; color:#555555; border-top:1px solid #eef2f8; padding-top:0.2rem;">平均勝率：${avgRate}%</div></div></div>`;
+                myDeckStatsListEl.innerHTML = `<div class="chart-pie-wrapper"><div class="chart-pie-container"><svg class="chart-pie" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg"><circle cx="75" cy="75" r="65" fill="#fdfcfa"/>${pieSegments}<circle cx="75" cy="75" r="32" fill="white" stroke="#eef2f8" stroke-width="1"/></svg><div class="chart-pie-center"><span class="total">${total}</span><span class="label">總場次</span></div></div><div class="chart-pie-legend">${legendHtml}<div style="margin-top:0.2rem; font-size:0.6rem; color:#555555; border-top:1px solid #eef2f8; padding-top:0.2rem;">平均勝率：${avgRate}%</div></div></div>`;
             }
         }
 
@@ -1047,7 +1047,7 @@
                 else if (percentage > 0) { const midAngle = (startAngle + endAngle) / 2; const radMid = (midAngle - 90) * Math.PI / 180; const midX = centerX + (radius * 0.5) * Math.cos(radMid); const midY = centerY + (radius * 0.5) * Math.sin(radMid); segments += `<circle cx="${midX}" cy="${midY}" r="4" fill="${color}" stroke="white" stroke-width="1"/>`; }
             });
             if (segments === '' && total > 0) { segments = `<circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="${pieItems[0].color}" stroke="white" stroke-width="2"/>`; }
-            return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="#faf8f5"/>${segments}<circle cx="50" cy="50" r="20" fill="white" stroke="#eef2f8" stroke-width="1.5"/><text x="50" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1e242b">${total}</text><text x="50" y="58" text-anchor="middle" font-size="6" fill="#555555">場次</text></svg>`;
+            return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="#fdfcfa"/>${segments}<circle cx="50" cy="50" r="20" fill="white" stroke="#eef2f8" stroke-width="1.5"/><text x="50" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${total}</text><text x="50" y="58" text-anchor="middle" font-size="6" fill="#555555">場次</text></svg>`;
         }
 
         function getShareLegend() {
@@ -1116,7 +1116,7 @@
             captureArea.style.transform = 'translate(-50%, -50%)';
             captureArea.style.pointerEvents = 'none';
             try {
-                const canvas = await html2canvas(captureArea, { scale: 2, backgroundColor: '#faf8f5', useCORS: true, logging: false, width: 650, height: captureArea.scrollHeight });
+                const canvas = await html2canvas(captureArea, { scale: 2, backgroundColor: '#fdfcfa', useCORS: true, logging: false, width: 650, height: captureArea.scrollHeight });
                 captureArea.style.opacity = '0';
                 captureArea.style.zIndex = '-1';
                 captureArea.style.position = 'fixed';
@@ -1372,7 +1372,7 @@
                 hideLoading();
             } catch (error) {
                 console.error('初始化失敗:', error);
-                battleListEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#dc3545;"></i>初始化失敗<br><span style="font-size:0.8rem;">${error.message}</span></div>`;
+                battleListEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#3b4cca;"></i>初始化失敗<br><span style="font-size:0.8rem;">${error.message}</span></div>`;
                 hideLoading();
             }
         }

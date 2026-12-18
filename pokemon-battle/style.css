@@ -1,9 +1,9 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,system-ui,sans-serif; }
-        body { background:#f0f4f8; display:flex; justify-content:center; padding:1rem 0.5rem; }
+        body { background:#fdfcfa; color:#334155; display:flex; justify-content:center; padding:1rem 0.5rem; }
         .app { max-width:820px; width:100%; background:white; border-radius:24px; box-shadow:0 20px 40px rgba(0,0,0,0.08); padding:1.2rem 1rem 2rem; }
 
         @media (max-width:767px) {
-            body { padding:0.3rem 0.3rem 0.6rem; }
+            body { background:#fdfcfa; color:#334155; padding:0.3rem 0.3rem 0.6rem; }
             .app { padding:0.6rem 0.5rem 1.2rem; border-radius:16px; }
             button,.btn,.result-btn,.turn-btn,.tag-select-btn,.tag-clear-btn,.btn-more,.share-btn,.btn-add-deck,.filter-reset,.btn-manage { min-height:44px; touch-action:manipulation; }
             .header { flex-direction:column; align-items:stretch; gap:0.4rem; margin-bottom:0.8rem; }
@@ -51,7 +51,7 @@
             .my-deck-row { font-size:0.7rem; padding:0.2rem 0; }
             .my-deck-record { font-size:0.65rem; padding:0.05rem 0.4rem; }
             .deck-manage-row { padding:0.06rem 0.1rem !important; min-height:32px !important; margin:0 !important; gap:0.15rem; border-bottom:1px solid #eef2f8; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; position:relative; transition:transform 0.2s ease,opacity 0.2s ease; }
-            .deck-manage-row .drag-handle { font-size:0.7rem; padding:0 4px; color:#b0c0d0; cursor:grab; flex-shrink:0; touch-action:none; }
+            .deck-manage-row .drag-handle { font-size:0.7rem; padding:0 4px; color:#3b4cca; cursor:grab; flex-shrink:0; touch-action:none; }
             .deck-manage-row .drag-handle:active { cursor:grabbing; }
             .deck-manage-row .deck-name { font-size:0.75rem; padding:0.05rem 0; flex:1; pointer-events:none; }
             .deck-manage-row .deck-actions button { min-height:26px; min-width:26px; padding:0.03rem 0.15rem; font-size:0.6rem; position:relative; z-index:10; touch-action:manipulation; }
@@ -134,7 +134,7 @@
         .header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:1.5rem; }
         .logo h1 { font-size:1.5rem; font-weight:700; display:flex; align-items:center; gap:8px; }
         .logo h1 img { height:64px; vertical-align:middle; }
-        .logo h1 .logo-text { background:linear-gradient(145deg,#3b4cca,#2a3a9e); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .logo h1 .logo-text { color:#334155; -webkit-text-fill-color:#334155; border-bottom:4px solid #FFF1CB; padding-bottom:1px; }
         .user-profile { display:flex; align-items:center; gap:0.5rem; background:#f8fafc; padding:0.2rem 0.6rem 0.2rem 0.5rem; border-radius:40px; border:1px solid #e2e8f0; }
         .user-profile i { font-size:0.9rem; color:#3b4cca; }
         .user-profile .username-edit { font-weight:600; color:#1e2b41; font-size:0.75rem; background:transparent; border:none; border-bottom:1.5px dashed #b7c9e8; padding:0 0.1rem; min-width:30px; width:60px; outline:none; cursor:pointer; transition:0.15s; }
@@ -195,7 +195,7 @@
         .deck-manage-row.dragging { opacity:0.3 !important; background:#e9effa !important; transform:scale(0.98); transition:none; }
         .deck-manage-row.drag-over { border-bottom:3px solid #3b4cca !important; background:#f0f4ff !important; }
         .deck-manage-row:last-child { border-bottom:none; }
-        .deck-manage-row .drag-handle { color:#b0c0d0; font-size:0.7rem; cursor:grab; padding:0 2px; flex-shrink:0; touch-action:none; }
+        .deck-manage-row .drag-handle { color:#3b4cca; font-size:0.7rem; cursor:grab; padding:0 2px; flex-shrink:0; touch-action:none; }
         .deck-manage-row .drag-handle:active { cursor:grabbing; }
         .deck-manage-row .deck-name { font-weight:500; color:#1f2b41; flex:1; font-size:0.85rem; padding:0.1rem 0; pointer-events:none; }
         .deck-manage-row .deck-actions { display:flex; gap:0.1rem; flex-shrink:0; position:relative; z-index:10; }
@@ -229,7 +229,7 @@
         .battle-actions { display:flex; align-items:center; gap:3px; flex-shrink:0; }
         .battle-actions i { padding:5px 6px; color:#8a9bb0; cursor:pointer; transition:0.15s; border-radius:6px; }
         .battle-actions i:hover { color:#dc3545; background:#fce4e4; }
-        .battle-actions .edit-btn { color:#8a9bb0; }
+        .battle-actions .edit-btn { color:#3b4cca; }
         .battle-actions .edit-btn:hover { color:#3b4cca; background:#e9effa; }
         .my-deck-stats { background:#fafdff; border-radius:18px; padding:1rem 1.2rem; border:1px solid #e3eaf3; }
         .my-deck-stats-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem; }
@@ -369,7 +369,7 @@
         .all-battle-item.win { border-left-color:#28a745; background:#f3faf6; }
         .all-battle-item.lose { border-left-color:#dc3545; background:#fcf5f5; }
         .all-battle-item.draw { border-left-color:#ffc107; background:#fffbee; }
-        .all-battle-meta i { margin-right:2px; color:#62748e; }
+        .all-battle-meta i { margin-right:2px; color:#3b4cca; }
         .all-battle-actions { display:flex; align-items:center; gap:3px; flex-shrink:0; margin-top:0.1rem; }
         .all-battle-actions i { padding:3px 5px; color:#8a9bb0; cursor:pointer; transition:0.15s; border-radius:4px; font-size:0.75rem; }
         .all-battle-actions i:hover { color:#dc3545; background:#fce4e4; }
